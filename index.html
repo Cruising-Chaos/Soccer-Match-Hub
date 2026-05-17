@@ -1,0 +1,3472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>Soccer Coach Match Hub</title>
+<style>
+  :root {
+    --bg: #0b1220;
+    --bg2: #101827;
+    --panel: rgba(17, 24, 39, 0.96);
+    --panel-2: rgba(25, 35, 52, 0.98);
+    --card: #172033;
+    --card-2: #1f2a3e;
+    --text: #f8fafc;
+    --muted: #cbd5e1;
+    --soft: #94a3b8;
+    --line: rgba(148, 163, 184, 0.22);
+    --accent: #38bdf8;
+    --accent-2: #22c55e;
+    --warn: #f59e0b;
+    --danger: #ef4444;
+    --good: #10b981;
+    --purple: #c084fc;
+    --shadow: 0 18px 42px rgba(0,0,0,.26);
+    --radius: 18px;
+    --radius-sm: 12px;
+  }
+
+  * { box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    margin: 0;
+    color: var(--text);
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background:
+      radial-gradient(circle at 10% 8%, rgba(56,189,248,.16), transparent 26%),
+      radial-gradient(circle at 88% 12%, rgba(34,197,94,.11), transparent 24%),
+      linear-gradient(180deg, #09111f 0%, var(--bg) 100%);
+    min-height: 100vh;
+  }
+
+  .app {
+    max-width: 1600px;
+    margin: 0 auto;
+    padding: 22px;
+  }
+
+  .topbar {
+    display: grid;
+    grid-template-columns: 1.25fr .75fr;
+    gap: 18px;
+    align-items: stretch;
+    margin-bottom: 18px;
+  }
+
+  .hero, .active-game-shell, .panel, .stat-card, .match-card, .chart-card, .remark-card, .empty-card, .coach-card {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+  }
+
+  .hero { padding: 24px; }
+
+  .eyebrow {
+    color: var(--accent);
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    font-weight: 900;
+    font-size: .78rem;
+    margin-bottom: 8px;
+  }
+
+  h1, h2, h3, h4, p { margin-top: 0; }
+
+  h1 {
+    font-size: clamp(1.95rem, 3vw, 3.25rem);
+    line-height: 1.05;
+    margin-bottom: 12px;
+  }
+
+  h2 { font-size: 1.42rem; margin-bottom: 6px; }
+  h3 { font-size: 1.12rem; margin-bottom: 6px; }
+
+  .hero p, .panel-header p, .subtle, .card-copy, .footer-note, .muted-copy {
+    color: var(--muted);
+    line-height: 1.55;
+  }
+
+  .hero p { margin-bottom: 0; max-width: 1020px; }
+
+  .active-game-shell {
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .active-title {
+    color: var(--soft);
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    font-size: .78rem;
+    font-weight: 900;
+  }
+
+  .scoreboard {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .club { text-align: center; }
+  .club .name { color: var(--muted); font-size: .9rem; min-height: 1.2rem; }
+  .club .score { font-size: clamp(2.5rem, 6vw, 4.2rem); font-weight: 950; line-height: 1; }
+  .vs { color: var(--soft); font-weight: 900; }
+  .active-meta { display: grid; gap: 7px; color: var(--soft); font-size: .9rem; }
+
+  .nav {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    padding: 8px 0 12px;
+    background: linear-gradient(180deg, rgba(11,18,32,.98), rgba(11,18,32,.82), rgba(11,18,32,0));
+    backdrop-filter: blur(6px);
+  }
+
+  button, .file-label, .link-btn {
+    border: 1px solid var(--line);
+    background: rgba(17,24,39,.92);
+    color: var(--text);
+    padding: 11px 15px;
+    border-radius: 999px;
+    cursor: pointer;
+    font-weight: 850;
+    font-size: .95rem;
+    transition: transform .16s ease, background .16s ease, border .16s ease, opacity .16s ease;
+    text-decoration: none;
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    gap: 7px;
+  }
+
+  button:hover, .file-label:hover, .link-btn:hover { transform: translateY(-1px); }
+  button:disabled { opacity: .48; cursor: not-allowed; transform: none; }
+  .tab.active, .btn-primary { background: var(--accent); color: #07293d; border-color: transparent; }
+  .btn-secondary { background: rgba(56,189,248,.11); border-color: rgba(56,189,248,.32); color: #dbeafe; }
+  .btn-good { background: rgba(34,197,94,.15); border-color: rgba(34,197,94,.32); color: #dcfce7; }
+  .btn-warn { background: rgba(245,158,11,.15); border-color: rgba(245,158,11,.32); color: #fef3c7; }
+  .btn-danger { background: rgba(239,68,68,.15); border-color: rgba(239,68,68,.34); color: #fee2e2; }
+  .btn-purple { background: rgba(192,132,252,.16); border-color: rgba(192,132,252,.34); color: #f3e8ff; }
+  .btn-small { padding: 8px 11px; font-size: .86rem; }
+  .btn-square { border-radius: 12px; min-width: 40px; padding: 9px 12px; }
+
+  .view { display: none; }
+  .view.active { display: block; }
+
+  .panel {
+    padding: 18px;
+    margin-bottom: 18px;
+  }
+
+  .panel-header {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+
+  .panel-header p { margin: 0; max-width: 1000px; }
+
+  .grid { display: grid; gap: 14px; }
+  .grid.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .grid.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .grid.cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .grid.cols-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+
+  .field { display: grid; gap: 7px; }
+  .field label { color: var(--muted); font-size: .9rem; font-weight: 750; }
+
+  input, select, textarea {
+    width: 100%;
+    background: rgba(15, 23, 42, 0.92);
+    color: var(--text);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 12px 13px;
+    font: inherit;
+    outline: none;
+  }
+
+  input:focus, select:focus, textarea:focus {
+    border-color: rgba(56,189,248,.72);
+    box-shadow: 0 0 0 3px rgba(56,189,248,.12);
+  }
+
+  textarea { min-height: 122px; resize: vertical; line-height: 1.5; }
+  textarea.compact { min-height: 84px; }
+  input[type="file"] { display: none; }
+
+  .btn-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+
+  .summary-strip, .mini-kpis {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .metric {
+    padding: 14px;
+    border-radius: 16px;
+    background: rgba(31, 41, 55, .96);
+    border: 1px solid var(--line);
+  }
+
+  .metric .label {
+    color: var(--soft);
+    text-transform: uppercase;
+    letter-spacing: .07em;
+    font-size: .74rem;
+    font-weight: 900;
+    margin-bottom: 7px;
+  }
+
+  .metric .value {
+    font-weight: 950;
+    font-size: clamp(1.35rem, 2.2vw, 2.1rem);
+    line-height: 1.05;
+    word-break: break-word;
+  }
+
+  .metric .sub { color: var(--muted); font-size: .88rem; margin-top: 7px; line-height: 1.45; }
+
+  .home-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+
+  .games-grid, .remarks-grid, .coach-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  .match-card {
+    padding: 16px;
+    background: rgba(23,32,51,.98);
+  }
+
+  .match-card-header {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    align-items: flex-start;
+    margin-bottom: 10px;
+  }
+
+  .match-card h3 { margin-bottom: 3px; }
+  .match-card .date { color: var(--soft); font-size: .88rem; }
+  .score-chip {
+    min-width: 76px;
+    text-align: center;
+    padding: 9px 11px;
+    border-radius: 14px;
+    border: 1px solid var(--line);
+    background: rgba(15,23,42,.75);
+    font-weight: 950;
+    font-size: 1.05rem;
+  }
+
+  .match-meta-row {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+    margin: 12px 0;
+  }
+
+  .small-box {
+    padding: 10px;
+    border-radius: 12px;
+    background: rgba(15,23,42,.78);
+    border: 1px solid var(--line);
+  }
+  .small-box .mini-label { color: var(--soft); font-size: .72rem; font-weight: 850; text-transform: uppercase; letter-spacing: .06em; }
+  .small-box .mini-value { font-size: 1.06rem; font-weight: 900; margin-top: 4px; }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 9px;
+    border-radius: 999px;
+    font-size: .78rem;
+    font-weight: 900;
+    border: 1px solid var(--line);
+    background: rgba(15,23,42,.68);
+    color: var(--muted);
+  }
+  .badge.active { background: rgba(56,189,248,.16); color: #bae6fd; border-color: rgba(56,189,248,.36); }
+  .badge.win { background: rgba(34,197,94,.16); color: #dcfce7; border-color: rgba(34,197,94,.34); }
+  .badge.draw { background: rgba(245,158,11,.16); color: #fef3c7; border-color: rgba(245,158,11,.34); }
+  .badge.loss { background: rgba(239,68,68,.16); color: #fee2e2; border-color: rgba(239,68,68,.34); }
+
+  .match-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+
+  .empty-card {
+    padding: 24px;
+    color: var(--muted);
+    text-align: center;
+    min-height: 160px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 10px;
+  }
+
+  .possession-board {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-top: 12px;
+  }
+
+  .poss-card {
+    border: 1px solid var(--line);
+    background: rgba(15,23,42,.74);
+    border-radius: 16px;
+    padding: 16px;
+    display: grid;
+    gap: 8px;
+  }
+  .poss-card.active { border-color: rgba(56,189,248,.78); box-shadow: 0 0 0 3px rgba(56,189,248,.12); }
+  .poss-name { color: var(--muted); font-weight: 850; }
+  .poss-time { font-size: 2rem; font-weight: 950; }
+  .poss-pct { font-size: 1.15rem; color: var(--accent); font-weight: 950; }
+  .possession-actions { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 14px; }
+
+  .table-wrap {
+    overflow-x: auto;
+    border-radius: 16px;
+    border: 1px solid var(--line);
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 1050px;
+    background: rgba(15,23,42,.70);
+  }
+  th, td {
+    padding: 11px 12px;
+    border-bottom: 1px solid var(--line);
+    text-align: left;
+    vertical-align: middle;
+    font-size: .92rem;
+  }
+  th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: #182236;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: .05em;
+    font-size: .74rem;
+    font-weight: 900;
+  }
+  tr:last-child td { border-bottom: 0; }
+  td input, td select { padding: 9px 10px; min-width: 86px; }
+  td .name-input { min-width: 170px; }
+  .table-tight { min-width: 1260px; }
+
+  .player-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  .stat-card {
+    padding: 16px;
+    background: rgba(23,32,51,.98);
+  }
+  .stat-card-header {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    align-items: flex-start;
+    margin-bottom: 12px;
+  }
+  .player-identity h3 { margin-bottom: 2px; }
+  .player-identity .meta { color: var(--soft); font-size: .9rem; }
+  .snapshot-score { font-size: .95rem; color: var(--muted); text-align: right; }
+  .snapshot-score strong { display: block; color: var(--text); font-size: 1.18rem; }
+
+  .live-actions {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 9px;
+  }
+  .live-actions button { border-radius: 12px; min-height: 47px; padding: 9px 10px; font-size: .86rem; }
+
+  .event-list { display: grid; gap: 10px; }
+  .event {
+    display: grid;
+    grid-template-columns: 120px 1fr auto;
+    gap: 12px;
+    align-items: center;
+    padding: 12px;
+    border-radius: 14px;
+    background: rgba(15,23,42,.72);
+    border: 1px solid var(--line);
+  }
+  .event .time { color: var(--soft); font-weight: 850; font-size: .88rem; }
+  .event .copy { color: var(--muted); line-height: 1.45; }
+
+  .chart-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+  .chart-card {
+    padding: 16px;
+    background: rgba(23,32,51,.98);
+  }
+  .chart-card p { color: var(--muted); line-height: 1.48; margin-bottom: 12px; }
+  canvas {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    background: rgba(15,23,42,.58);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+  }
+
+  .remark-card, .coach-card {
+    padding: 16px;
+    background: rgba(23,32,51,.98);
+  }
+  .remark-head {
+    display: flex;
+    gap: 10px;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 10px;
+  }
+  .remark-card ul { color: var(--muted); line-height: 1.5; padding-left: 18px; margin: 10px 0 13px; }
+  .remark-card li + li { margin-top: 6px; }
+  .status-pill {
+    display: inline-flex;
+    padding: 5px 10px;
+    border-radius: 999px;
+    font-size: .78rem;
+    font-weight: 950;
+    border: 1px solid var(--line);
+    white-space: nowrap;
+  }
+  .status-standout { background: rgba(34,197,94,.16); color: #dcfce7; border-color: rgba(34,197,94,.34); }
+  .status-positive { background: rgba(56,189,248,.16); color: #bae6fd; border-color: rgba(56,189,248,.34); }
+  .status-mixed { background: rgba(245,158,11,.16); color: #fef3c7; border-color: rgba(245,158,11,.34); }
+  .status-focus { background: rgba(239,68,68,.16); color: #fee2e2; border-color: rgba(239,68,68,.34); }
+  .status-limited { background: rgba(148,163,184,.14); color: #e2e8f0; border-color: rgba(148,163,184,.28); }
+
+  .inline-badge {
+    display: inline-flex;
+    padding: 4px 8px;
+    border-radius: 999px;
+    background: rgba(56,189,248,.14);
+    border: 1px solid rgba(56,189,248,.28);
+    color: #bae6fd;
+    font-weight: 850;
+    font-size: .78rem;
+  }
+
+  .footer-note { margin-top: 12px; margin-bottom: 0; font-size: .92rem; }
+
+  .result-dot {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 999px;
+    margin-right: 7px;
+    vertical-align: middle;
+  }
+  .dot-win { background: #22c55e; }
+  .dot-draw { background: #f59e0b; }
+  .dot-loss { background: #ef4444; }
+
+  .notice {
+    border: 1px dashed rgba(148,163,184,.38);
+    border-radius: 16px;
+    padding: 14px;
+    color: var(--muted);
+    background: rgba(15,23,42,.58);
+    line-height: 1.55;
+  }
+
+  .mono { font-variant-numeric: tabular-nums; }
+  .hidden { display: none !important; }
+
+  @media (max-width: 1240px) {
+    .topbar,
+    .grid.cols-5,
+    .grid.cols-4,
+    .grid.cols-3,
+    .grid.cols-2,
+    .summary-strip,
+    .mini-kpis,
+    .chart-grid,
+    .remarks-grid,
+    .coach-grid,
+    .player-grid,
+    .games-grid {
+      grid-template-columns: 1fr;
+    }
+    .match-meta-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+
+  @media (max-width: 820px) {
+    .app { padding: 14px; }
+    .hero, .active-game-shell, .panel, .match-card, .chart-card, .remark-card, .coach-card, .stat-card { padding: 15px; }
+    .possession-board, .possession-actions, .live-actions { grid-template-columns: 1fr; }
+    .event { grid-template-columns: 1fr; }
+    .match-meta-row { grid-template-columns: 1fr 1fr; }
+    button, .file-label, .link-btn { width: 100%; }
+    .btn-row, .home-actions, .match-actions { display: grid; grid-template-columns: 1fr; }
+    .nav { position: static; padding-top: 0; background: transparent; backdrop-filter: none; }
+    .match-card-header, .stat-card-header, .remark-head { flex-direction: column; }
+    .score-chip, .snapshot-score { text-align: left; }
+  }
+
+  @page {
+    size: A4 landscape;
+    margin: 9mm 10mm 10mm;
+  }
+
+  @media print {
+    html, body {
+      background: #fff !important;
+      color: #111827 !important;
+      width: auto !important;
+      min-width: 0 !important;
+      overflow: visible !important;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    .app {
+      width: 100% !important;
+      max-width: none !important;
+      margin: 0 !important;
+      padding: 0 !important;
+    }
+
+    .nav,
+    #homeView,
+    #trackerView,
+    button,
+    .file-label,
+    .btn-row,
+    .match-actions,
+    .action-toast-wrap,
+    .home-actions,
+    .analysis-selector,
+    select,
+    input,
+    textarea {
+      display: none !important;
+    }
+
+    #analysisView.active,
+    #cumulativeView.active {
+      display: block !important;
+      width: 100% !important;
+      max-width: none !important;
+    }
+
+    .topbar {
+      grid-template-columns: 1fr !important;
+      gap: 8mm !important;
+      margin-bottom: 7mm !important;
+    }
+
+    .hero,
+    .active-game-shell,
+    .panel,
+    .stat-card,
+    .match-card,
+    .chart-card,
+    .remark-card,
+    .empty-card,
+    .coach-card,
+    .metric,
+    .poss-card,
+    .small-box,
+    .notice {
+      color: #111827 !important;
+      background: #fff !important;
+      box-shadow: none !important;
+      border-color: #cbd5e1 !important;
+    }
+
+    .hero {
+      padding: 5mm 6mm !important;
+      border: 1px solid #cbd5e1 !important;
+      border-radius: 4mm !important;
+    }
+
+    .hero h1 {
+      margin: 1.5mm 0 2mm !important;
+      font-size: 18pt !important;
+      line-height: 1.18 !important;
+    }
+
+    .hero p,
+    .panel-header p,
+    .subtle,
+    .card-copy,
+    .footer-note,
+    .muted-copy,
+    .remark-card ul,
+    .chart-card p,
+    .active-meta {
+      color: #334155 !important;
+    }
+
+    .active-game-shell {
+      padding: 4mm 5mm !important;
+      border: 1px solid #cbd5e1 !important;
+      border-radius: 4mm !important;
+    }
+
+    .panel {
+      margin: 0 0 6mm !important;
+      padding: 4.5mm 5mm !important;
+      border: 1px solid #cbd5e1 !important;
+      border-radius: 4mm !important;
+      break-inside: avoid-page;
+      page-break-inside: avoid;
+    }
+
+    .panel-header {
+      margin-bottom: 3mm !important;
+      gap: 3mm !important;
+    }
+
+    .panel-header h2,
+    .chart-card h3,
+    .coach-card h3,
+    .remark-card h3 {
+      break-after: avoid-page;
+      page-break-after: avoid;
+    }
+
+    .mini-kpis {
+      display: grid !important;
+      grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+      gap: 3mm !important;
+      margin-top: 3mm !important;
+    }
+
+    .metric {
+      padding: 3mm 3.5mm !important;
+      min-height: auto !important;
+      break-inside: avoid-page;
+      page-break-inside: avoid;
+    }
+
+    .metric .value {
+      font-size: 16pt !important;
+      line-height: 1.1 !important;
+    }
+
+    .chart-grid {
+      display: grid !important;
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      gap: 4mm !important;
+      align-items: start !important;
+    }
+
+    .chart-card {
+      padding: 4mm !important;
+      min-width: 0 !important;
+      break-inside: avoid-page;
+      page-break-inside: avoid;
+    }
+
+    .chart-card canvas,
+    canvas {
+      display: block !important;
+      width: 100% !important;
+      height: auto !important;
+      max-width: 100% !important;
+      max-height: none !important;
+      min-height: 0 !important;
+      aspect-ratio: 720 / 430 !important;
+      object-fit: contain !important;
+      border-color: #cbd5e1 !important;
+      background: #fff !important;
+    }
+
+    .coach-grid,
+    .remarks-grid {
+      display: grid !important;
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      gap: 4mm !important;
+      align-items: start !important;
+    }
+
+    .coach-card,
+    .remark-card {
+      padding: 4mm !important;
+      break-inside: avoid-page;
+      page-break-inside: avoid;
+    }
+
+    .remark-card ul {
+      margin-top: 2mm !important;
+      margin-bottom: 2mm !important;
+      padding-left: 4mm !important;
+    }
+
+    .table-wrap {
+      width: 100% !important;
+      overflow: visible !important;
+      break-inside: auto !important;
+      page-break-inside: auto !important;
+    }
+
+    table {
+      width: 100% !important;
+      border-collapse: collapse !important;
+      table-layout: auto !important;
+      font-size: 8pt !important;
+      break-inside: auto !important;
+      page-break-inside: auto !important;
+    }
+
+    thead {
+      display: table-header-group !important;
+    }
+
+    tfoot {
+      display: table-footer-group !important;
+    }
+
+    tr {
+      break-inside: avoid-page;
+      page-break-inside: avoid;
+    }
+
+    th,
+    td {
+      padding: 1.6mm 1.7mm !important;
+      white-space: normal !important;
+      overflow-wrap: anywhere !important;
+      word-break: normal !important;
+      vertical-align: top !important;
+      color: #111827 !important;
+      border-color: #cbd5e1 !important;
+    }
+
+    th {
+      background: #e2e8f0 !important;
+      color: #111827 !important;
+    }
+
+    .table-tight th,
+    .table-tight td {
+      font-size: 7.2pt !important;
+      padding: 1.35mm 1.4mm !important;
+    }
+
+    .footer-note {
+      margin-top: 2mm !important;
+      font-size: 8pt !important;
+    }
+
+    #analysisContent > .panel:nth-of-type(2),
+    #cumulativeView > .panel:nth-of-type(2) {
+      break-before: page;
+      page-break-before: always;
+    }
+
+    #analysisContent > .panel:nth-of-type(3),
+    #analysisContent > .panel:nth-of-type(4),
+    #analysisContent > .panel:nth-of-type(5),
+    #cumulativeView > .panel:nth-of-type(3),
+    #cumulativeView > .panel:nth-of-type(4) {
+      break-before: auto;
+      page-break-before: auto;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  }
+
+  .library-grid { display:grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap:14px; }
+  .library-player-row { display:grid; grid-template-columns: 88px 1.5fr 110px 130px 1fr auto; gap:10px; align-items:end; padding:12px; border:1px solid var(--line); border-radius:14px; background:rgba(15,23,42,.58); }
+  .library-player-row .field { min-width:0; }
+  .library-player-row input[type="checkbox"] { width:auto; transform:scale(1.15); margin-right:8px; }
+  .clock-panel { display:grid; grid-template-columns: 1fr; gap:16px; align-items:stretch; }
+  .clock-face { padding:18px; border:1px solid var(--line); border-radius:16px; background:rgba(15,23,42,.58); display:grid; gap:8px; }
+  .clock-time { font-size:clamp(2rem, 5vw, 4rem); font-weight:900; letter-spacing:.04em; }
+  .clock-status { color:var(--muted); font-weight:700; }
+  .clock-actions, .sub-actions { display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
+  .substitution-grid { display:grid; grid-template-columns: 1fr 1fr auto; gap:12px; align-items:end; }
+  .pitch-pill { display:inline-flex; align-items:center; gap:6px; padding:5px 10px; border-radius:999px; border:1px solid var(--line); font-size:.82rem; font-weight:800; }
+  .pitch-pill.on { color:#bbf7d0; background:rgba(34,197,94,.15); }
+  .pitch-pill.off { color:#fed7aa; background:rgba(245,158,11,.14); }
+  .minute-chip { display:inline-flex; align-items:center; padding:5px 10px; border-radius:999px; border:1px solid var(--line); font-size:.82rem; font-weight:800; color:var(--text); background:rgba(56,189,248,.12); }
+  .muted-callout { padding:12px 14px; border:1px solid var(--line); border-radius:14px; color:var(--muted); background:rgba(15,23,42,.42); }
+  .stat-card.finished { opacity:.92; }
+  .stat-card.bench { border-color:rgba(245,158,11,.35); }
+   .chart-card canvas { min-height: 320px; height: auto; max-height: 560px; }
+  .action-toast-wrap { position: fixed; inset: 18px 18px auto auto; z-index: 9999; display:grid; gap:10px; pointer-events:none; }
+  .action-toast { min-width:min(420px, calc(100vw - 36px)); max-width:520px; padding:14px 16px; border-radius:16px; border:1px solid rgba(56,189,248,.42); background:rgba(15,23,42,.96); box-shadow:0 18px 42px rgba(0,0,0,.42); color:var(--text); transform:translateY(-18px) scale(.98); opacity:0; animation: toastEnter .28s ease forwards, toastExit .36s ease 1.55s forwards; }
+  .action-toast strong { display:block; font-size:1rem; margin-bottom:3px; }
+  .action-toast .small { color:var(--muted); font-weight:700; }
+  @keyframes toastEnter { to { transform:translateY(0) scale(1); opacity:1; } }
+  @keyframes toastExit { to { transform:translateY(-14px) scale(.98); opacity:0; } }
+  .stat-flash { animation: statPulse .56s cubic-bezier(.2,.9,.2,1); }
+  @keyframes statPulse { 0% { transform:scale(1); box-shadow:0 0 0 0 rgba(56,189,248,.0); } 35% { transform:scale(1.06); box-shadow:0 0 0 8px rgba(56,189,248,.25); } 100% { transform:scale(1); box-shadow:0 0 0 0 rgba(56,189,248,0); } }
+  .card-flash { animation: cardPulse .8s ease; }
+  @keyframes cardPulse { 0% { border-color:var(--line); } 25% { border-color:rgba(34,197,94,.92); box-shadow:0 0 0 2px rgba(34,197,94,.24), var(--shadow); } 100% { border-color:var(--line); } }
+  .event.just-added { animation:eventArrival .85s ease; }
+  @keyframes eventArrival { 0% { transform:translateX(16px); background:rgba(34,197,94,.28); } 100% { transform:translateX(0); background:rgba(15,23,42,.58); } }
+  .event .event-actions { display:flex; justify-content:flex-end; align-items:center; gap:8px; }
+  .btn-icon-danger { border:1px solid rgba(239,68,68,.35); background:rgba(239,68,68,.14); color:#fecaca; padding:7px 10px; border-radius:10px; font-weight:900; cursor:pointer; }
+  .btn-icon-danger:hover { background:rgba(239,68,68,.24); }
+  .analysis-selector { min-width:min(420px, 100%); }
+  .readonly-banner { padding:12px 14px; border:1px solid rgba(245,158,11,.42); border-radius:14px; background:rgba(245,158,11,.12); color:#fde68a; font-weight:800; margin-bottom:14px; }
+  
+  @media (max-width: 1120px) {
+    .library-grid { grid-template-columns:1fr; }
+    .library-player-row { grid-template-columns: 1fr 1fr; }
+    .clock-panel { grid-template-columns:1fr; }
+    .substitution-grid { grid-template-columns:1fr; }
+  }
+
+</style>
+</head>
+<body>
+<div id="actionToastWrap" class="action-toast-wrap" aria-live="polite" aria-atomic="true"></div>
+<div class="app">
+  <header class="topbar">
+    <section class="hero">
+      <div class="eyebrow">Soccer Coach Match Hub</div>
+      <h1>Multi-game live stats, post-match analysis, and cumulative player KPIs</h1>
+      <p>
+        Use one HTML file as an offline match tracker. Create games, reopen earlier matches, enter live player actions,
+        record coach notes, review charts and KPI remarks for the current game, and analyse cumulative statistics across all saved games.
+      </p>
+    </section>
+
+    <section class="active-game-shell">
+      <div class="active-title">Active Game Snapshot</div>
+      <div class="scoreboard">
+        <div class="club">
+          <div class="name" id="topTeamName">No active game</div>
+          <div class="score" id="topTeamScore">—</div>
+        </div>
+        <div class="vs">—</div>
+        <div class="club">
+          <div class="name" id="topOpponentName">Opponent</div>
+          <div class="score" id="topOpponentScore">—</div>
+        </div>
+      </div>
+      <div class="active-meta">
+        <div id="topMatchDate">Create or open a game from Home.</div>
+        <div id="topPossession">Possession: —</div>
+      </div>
+    </section>
+  </header>
+
+  <nav class="nav" aria-label="Primary navigation">
+    <button class="tab active" data-view="homeView">1. Home & Games</button>
+    <button class="tab" data-view="trackerView">2. Live Match Entry</button>
+    <button class="tab" data-view="analysisView">3. Game Analysis</button>
+    <button class="tab" data-view="cumulativeView">4. Cumulative Dashboard</button>
+  </nav>
+
+  <main>
+    <section id="homeView" class="view active">
+      <section class="panel">
+        <div class="panel-header">
+          <div>
+            <h2>Create a new game</h2>
+            <p>One HTML file can hold many games. A new match can start with a blank starter roster or copy a roster from an earlier game.</p>
+          </div>
+          <div class="home-actions">
+            <button class="btn-secondary" id="exportLibraryBtn">Export Full Library JSON</button>
+            <button class="btn-secondary" id="downloadAllGamesExcelBtn">Export All Games XLSX</button>
+            <label class="file-label btn-secondary">Import Library JSON<input type="file" id="importLibraryInput" accept="application/json,.json"></label>
+          </div>
+        </div>
+
+        <form id="newGameForm" class="grid cols-5">
+          <div class="field">
+            <label for="newTeamName">Team name</label>
+            <input id="newTeamName" type="text" placeholder="Our Team" value="Our Team" required>
+          </div>
+          <div class="field">
+            <label for="newOpponentName">Opponent</label>
+            <input id="newOpponentName" type="text" placeholder="Opponent" required>
+          </div>
+          <div class="field">
+            <label for="newMatchDate">Match date</label>
+            <input id="newMatchDate" type="date">
+          </div>
+          <div class="field">
+            <label for="newVenue">Venue / tag</label>
+            <input id="newVenue" type="text" placeholder="Home, Away, Cup...">
+          </div>
+          <div class="field">
+            <label for="newMatchLength">Match length (min)</label>
+            <input id="newMatchLength" type="number" min="1" step="1" value="90">
+          </div>
+          <div class="field" style="grid-column: span 3;">
+            <label for="newRosterSource">Roster source</label>
+            <select id="newRosterSource"></select>
+          </div>
+          <div class="field" style="grid-column: span 2; align-self:end;">
+            <button type="submit" class="btn-primary">Create New Game</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="panel">
+        <div class="panel-header">
+          <div>
+            <h2>Player library</h2>
+            <p>Enter the squad once. Every new game loads this library automatically. You can still change positions, starters, and notes for each individual match.</p>
+          </div>
+          <div class="btn-row">
+            <button class="btn-good" id="addLibraryPlayerBtn">Add Library Player</button>
+          </div>
+        </div>
+        <div id="playerLibraryGrid" class="library-grid"></div>
+        <p class="footer-note">The “Default starter” flag becomes the initial on-field squad for a new game. You can change it before starting the match clock.</p>
+      </section>
+
+      <section class="panel">
+        <div class="panel-header">
+          <div>
+            <h2>Saved games</h2>
+            <p>Open any match to continue entry, review that game’s dashboard, or use it as the roster source for a future match.</p>
+          </div>
+          <div class="home-actions">
+            <button class="btn-danger" id="clearLibraryBtn">Delete All Saved Games</button>
+          </div>
+        </div>
+        <div id="gamesGrid" class="games-grid"></div>
+      </section>
+    </section>
+
+    <section id="trackerView" class="view">
+      <div id="trackerEmpty" class="empty-card hidden">
+        <h2>No active game</h2>
+        <p>Create or open a game from the Home page before recording live match actions.</p>
+        <button class="btn-primary" data-switch="homeView">Go to Home</button>
+      </div>
+
+      <div id="trackerContent">
+        <div id="trackerReadOnlyBanner" class="readonly-banner hidden">This game is Full Time. Live stat entry, possession timing, and match-clock controls are locked. Event-log deletion remains available for data correction.</div>
+        <section class="panel">
+          <div class="panel-header">
+            <div>
+              <h2>Active game setup</h2>
+              <p>These fields update the currently open game. Player goals below automatically calculate your team score.</p>
+            </div>
+            <div class="btn-row">
+              <button class="btn-secondary" id="exportActiveGameBtn">Export This Game JSON</button>
+              <button class="btn-secondary" id="downloadActiveCsvBtn">Export Player Stats CSV</button>
+              <button class="btn-secondary" id="downloadActiveExcelBtn">Export This Game XLSX</button>
+              <button class="btn-danger" id="deleteActiveGameBtn">Delete This Game</button>
+            </div>
+          </div>
+
+          <div class="grid cols-4">
+            <div class="field"><label for="teamName">Team name</label><input id="teamName" type="text"></div>
+            <div class="field"><label for="opponentName">Opponent</label><input id="opponentName" type="text"></div>
+            <div class="field"><label for="matchDate">Match date</label><input id="matchDate" type="date"></div>
+            <div class="field"><label for="venue">Venue / tag</label><input id="venue" type="text"></div>
+          </div>
+          <div class="grid cols-4" style="margin-top:14px;">
+            <div class="field">
+              <label for="period">Match period</label>
+              <select id="period">
+                <option value="">Not set</option>
+                <option>Pre-Match</option>
+                <option>1st Half</option>
+                <option>Half-Time</option>
+                <option>2nd Half</option>
+                <option>Extra Time</option>
+                <option>Full-Time</option>
+              </select>
+            </div>
+            <div class="field"><label for="opponentScore">Opponent goals</label><input id="opponentScore" type="number" min="0" step="1"></div>
+            <div class="field"><label for="matchLength">Match length (min)</label><input id="matchLength" type="number" min="1" step="1"></div>
+            <div class="field"><label>Team goals</label><input id="ourCalculatedScore" type="text" disabled></div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-header">
+            <div>
+              <h2>Match clock, substitutions, and automatic minutes</h2>
+              <p>Start the clock when play begins. Players marked on-field accumulate minutes automatically. Substitutions transfer live timing from the player leaving to the player entering. Full Time stops every active player timer.</p>
+            </div>
+          </div>
+          <div class="clock-panel">
+            <article class="clock-face">
+              <div class="mini-label">Match clock</div>
+              <div id="matchClockDisplay" class="clock-time mono">00:00</div>
+              <div id="matchClockStatus" class="clock-status">Pre-match</div>
+              <div class="clock-actions">
+                <button class="btn-good" id="startMatchClockBtn">Start / Resume</button>
+                <button class="btn-warn" id="pauseMatchClockBtn">Pause</button>
+                <button class="btn-danger" id="fullTimeBtn">Full Time</button>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-header">
+            <div>
+              <h2>Possession timer</h2>
+              <p>Tap whenever possession changes. Possession % is based on tracked possession time, not on estimated judgement.</p>
+            </div>
+          </div>
+          <div id="possessionBoard" class="possession-board"></div>
+          <div class="possession-actions">
+            <button class="btn-primary" id="possessionOursBtn">Our Ball</button>
+            <button class="btn-secondary" id="possessionTheirsBtn">Opposition Ball</button>
+            <button class="btn-warn" id="possessionPauseBtn">Pause</button>
+            <button class="btn-danger" id="possessionResetBtn">Reset Possession</button>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-header">
+            <div>
+              <h2>Roster and player setup</h2>
+              <p>Each new game begins from the player library. Match-specific positions and starter selections can be changed here. Minutes are now calculated automatically from the match clock and substitutions.</p>
+            </div>
+            <div class="btn-row">
+              <button class="btn-good" id="addPlayerBtn">Add Player</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th><th>Player Name</th><th>Position</th><th>Starter</th><th>On Field</th><th>Minutes</th><th>Coach note tag</th><th>Remove</th>
+                </tr>
+              </thead>
+              <tbody id="rosterBody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-header">
+            <div>
+              <h2>Live action input</h2>
+              <p>Tap a button whenever an action occurs. Use Undo if the last recorded action was incorrect.</p>
+            </div>
+            <div class="btn-row">
+              <button class="btn-warn" id="undoLastEventBtn">Undo Last Event</button>
+            </div>
+          </div>
+          <div id="playerCards" class="player-grid"></div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-header">
+            <div>
+              <h2>Recent event log</h2>
+              <p>The event log stores live recorded actions for review. You can undo the latest entry or delete any individual entry below.</p>
+            </div>
+          </div>
+          <div id="eventList" class="event-list"></div>
+        </section>
+      </div>
+    </section>
+
+    <section id="analysisView" class="view">
+      <div id="analysisEmpty" class="empty-card hidden">
+        <h2>No active game</h2>
+        <p>Create or open a game from Home to view game-level charts, notes, and KPI remarks.</p>
+        <button class="btn-primary" data-switch="homeView">Go to Home</button>
+      </div>
+
+      <div id="analysisContent">
+        <section class="panel">
+          <div class="panel-header">
+            <div>
+              <h2>Per-game KPI dashboard</h2>
+              <p>These metrics reflect the currently active game only.</p>
+            </div>
+            <div class="btn-row">
+              <div class="field analysis-selector">
+                <label for="analysisGameSelect">Saved full-time game analysis</label>
+                <select id="analysisGameSelect"></select>
+              </div>
+              <button class="btn-secondary" onclick="preparePrint()">Print Current View</button>
+            </div>
+          </div>
+          <div id="gameKpis" class="mini-kpis"></div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-header">
+            <div>
+              <h2>Graphs and pie charts</h2>
+              <p>Select any saved full-time game above. Charts update from that game’s recorded stats.</p>
+            </div>
+          </div>
+          <div class="chart-grid">
+            <article class="chart-card">
+              <h3>Possession split</h3>
+              <p>Tracked by the live possession timer.</p>
+              <canvas id="gamePossessionChart" width="720" height="330"></canvas>
+            </article>
+            <article class="chart-card">
+              <h3>Shot accuracy split</h3>
+              <p>Shots on goal versus shots off target.</p>
+              <canvas id="gameShotChart" width="720" height="330"></canvas>
+            </article>
+            <article class="chart-card">
+              <h3>Pass accuracy by player</h3>
+              <p>Players with at least one attempted pass are shown.</p>
+              <canvas id="gamePassAccuracyChart" width="720" height="330"></canvas>
+            </article>
+            <article class="chart-card">
+              <h3>Goal contributions and chance creation</h3>
+              <p>Goal contribution = goals + assists; chance creation = key passes entered.</p>
+              <canvas id="gameContributionChart" width="720" height="330"></canvas>
+            </article>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-header">
+            <div>
+              <h2>Player KPI table</h2>
+              <p>Use alongside observation, tactical role, opposition level, and video review. A low-volume stat sample should not be overinterpreted.</p>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="table-tight">
+              <thead>
+                <tr>
+                  <th>#</th><th>Player</th><th>Pos</th><th>Min</th><th>Pass C/A</th><th>Pass Acc.</th>
+                  <th>G</th><th>A</th><th>Shots</th><th>SOT</th><th>Shot Acc.</th><th>Chances</th>
+                  <th>Def. Actions</th><th>Turnovers</th><th>KPI Status</th>
+                </tr>
+              </thead>
+              <tbody id="gameKpiTableBody"></tbody>
+            </table>
+          </div>
+          <p class="footer-note">The KPI status is a rule-based review aid, not a full scouting grade.</p>
+        </section>
+
+        <section class="panel">
+          <div class="panel-header">
+            <div>
+              <h2>Coach notes</h2>
+              <p>Save match-level observations, tactical lessons, training priorities, and post-game review points.</p>
+            </div>
+          </div>
+          <div class="coach-grid">
+            <article class="coach-card">
+              <h3>Overall coach notes</h3>
+              <textarea id="teamCoachNotes" placeholder="Match observations, key patterns, substitutions, discipline, team shape, decision-making..."></textarea>
+            </article>
+            <article class="coach-card">
+              <h3>Next-session priorities</h3>
+              <textarea id="trainingPriorities" placeholder="Training priorities suggested by the match: pressing triggers, finishing, build-up shape, defensive transitions..."></textarea>
+            </article>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-header">
+            <div>
+              <h2>Automated player remarks and manual notes</h2>
+              <p>Each card combines rule-based remarks from the statistics with a coach-entered free-text note.</p>
+            </div>
+          </div>
+          <div id="remarksGrid" class="remarks-grid"></div>
+        </section>
+      </div>
+    </section>
+
+    <section id="cumulativeView" class="view">
+      <section class="panel">
+        <div class="panel-header">
+          <div>
+            <h2>Cumulative dashboard across all saved games</h2>
+            <p>This view aggregates all games currently saved in the HTML file’s local browser storage.</p>
+          </div>
+          <div class="btn-row">
+            <button class="btn-secondary" id="downloadCumulativeCsvBtn">Export Cumulative Player CSV</button>
+            <button class="btn-secondary" id="downloadCumulativeExcelBtn">Export Cumulative XLSX</button>
+            <button class="btn-secondary" onclick="preparePrint()">Print Current View</button>
+          </div>
+        </div>
+        <div id="cumulativeKpis" class="mini-kpis"></div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-header">
+          <div>
+            <h2>Aggregate charts</h2>
+            <p>Season-style summaries calculated from all saved match records.</p>
+          </div>
+        </div>
+        <div class="chart-grid">
+          <article class="chart-card">
+            <h3>Results record</h3>
+            <p>Wins, draws, and losses across saved games.</p>
+            <canvas id="cumulativeResultsChart" width="720" height="330"></canvas>
+          </article>
+          <article class="chart-card">
+            <h3>Top cumulative goal contributions</h3>
+            <p>Goals plus assists by player.</p>
+            <canvas id="cumulativeContribChart" width="720" height="330"></canvas>
+          </article>
+          <article class="chart-card">
+            <h3>Cumulative pass accuracy</h3>
+            <p>Players with at least ten attempted passes across saved games are shown.</p>
+            <canvas id="cumulativePassChart" width="720" height="330"></canvas>
+          </article>
+          <article class="chart-card">
+            <h3>Goals scored by match</h3>
+            <p>Team goals and opposition goals per saved match.</p>
+            <canvas id="cumulativeGoalsByGameChart" width="720" height="330"></canvas>
+          </article>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-header">
+          <div>
+            <h2>Cumulative player table</h2>
+            <p>Players are grouped by shirt number and name. Keep those consistent across games for clean aggregation.</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="table-tight">
+            <thead>
+              <tr>
+                <th>#</th><th>Player</th><th>Games</th><th>Minutes</th><th>G</th><th>A</th><th>G+A</th>
+                <th>Shots</th><th>SOT</th><th>Shot Acc.</th><th>Pass C/A</th><th>Pass Acc.</th><th>Chances</th>
+                <th>Def. Actions</th><th>Turnovers</th>
+              </tr>
+            </thead>
+            <tbody id="cumulativePlayerTable"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-header">
+          <div>
+            <h2>Saved match summary</h2>
+            <p>A concise history of all games used in the cumulative calculations.</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Date</th><th>Match</th><th>Score</th><th>Result</th><th>Possession</th><th>Pass Acc.</th><th>Shots</th><th>SOT</th></tr>
+            </thead>
+            <tbody id="cumulativeMatchTable"></tbody>
+          </table>
+        </div>
+      </section>
+    </section>
+  </main>
+</div>
+
+<script>
+const STORAGE_KEY = "soccerCoachGameHub_v7";
+const PRIOR_STORAGE_KEYS = ["soccerCoachGameHub_v6", "soccerCoachGameHub_v5", "soccerCoachGameHub_v4", "soccerCoachGameHub_v3", "soccerCoachGameHub_v2"];
+const OLD_STORAGE_KEY = "soccerCoachMatchTracker_v1";
+const statKeys = [
+  "passesAttempted", "passesCompleted", "goals", "assists", "shots", "shotsOnGoal",
+  "keyPasses", "tacklesWon", "interceptions", "turnovers", "saves"
+];
+const POSITIONS = ["GK", "DF", "MF", "FW", "SUB", "Other"];
+const actionLabels = {
+  passComplete: "Completed pass",
+  passIncomplete: "Incomplete pass",
+  goal: "Goal",
+  assist: "Assist",
+  shotOn: "Shot on goal",
+  shotOff: "Shot off target",
+  keyPass: "Chance created",
+  tackleWon: "Tackle won",
+  interception: "Interception",
+  turnover: "Turnover",
+  save: "Save"
+};
+
+function cryptoRandom() {
+  if (window.crypto && crypto.getRandomValues) {
+    const arr = new Uint32Array(2);
+    crypto.getRandomValues(arr);
+    return Array.from(arr).map(v => v.toString(36)).join("");
+  }
+  return Math.random().toString(36).slice(2) + Date.now().toString(36);
+}
+
+function clone(obj) { return JSON.parse(JSON.stringify(obj)); }
+function toNonNegativeInt(value) { const n = Number.parseInt(value, 10); return Number.isFinite(n) && n >= 0 ? n : 0; }
+function toPositiveInt(value, fallback = 1) { const n = Number.parseInt(value, 10); return Number.isFinite(n) && n > 0 ? n : fallback; }
+function toNonNegativeNumber(value) { const n = Number(value); return Number.isFinite(n) && n >= 0 ? n : 0; }
+function text(value, fallback = "") { const out = String(value ?? "").trim(); return out || fallback; }
+function esc(str) {
+  return String(str ?? "")
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#039;");
+}
+function pct(n, d) { return d > 0 ? (n / d) * 100 : null; }
+function fmtPct(value, decimals = 1) { return value === null || !Number.isFinite(value) ? "—" : `${value.toFixed(decimals)}%`; }
+function fmtClock(ms) {
+  const totalSec = Math.floor(toNonNegativeNumber(ms) / 1000);
+  const mins = Math.floor(totalSec / 60);
+  const secs = totalSec % 60;
+  return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+}
+function fmtDate(dateStr) {
+  if (!dateStr) return "Date not set";
+  try {
+    return new Date(dateStr + "T00:00:00").toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
+  } catch { return dateStr; }
+}
+function updatedLabel(ts) {
+  if (!ts) return "Updated just now";
+  try { return `Updated ${new Date(ts).toLocaleString()}`; } catch { return "Updated"; }
+}
+function csvEscape(value) {
+  const s = String(value ?? "");
+  return `"${s.replaceAll('"', '""')}"`;
+}
+function sortByNameNumber(a, b) {
+  return String(a.number || "").localeCompare(String(b.number || ""), undefined, { numeric: true }) ||
+    String(a.name || "").localeCompare(String(b.name || ""));
+}
+
+function blankStats() {
+  return {
+    passesAttempted: 0, passesCompleted: 0, goals: 0, assists: 0, shots: 0, shotsOnGoal: 0,
+    keyPasses: 0, tacklesWon: 0, interceptions: 0, turnovers: 0, saves: 0
+  };
+}
+
+function makePlayer(name = "", number = "", position = "MF", minutes = "", options = {}) {
+  const starter = !!options.isStarter;
+  return {
+    id: "p_" + cryptoRandom(),
+    libraryId: options.libraryId || "",
+    name,
+    number,
+    position: POSITIONS.includes(position) ? position : "Other",
+    minutes,
+    isStarter: starter,
+    onField: typeof options.onField === "boolean" ? options.onField : starter,
+    timing: {
+      totalMs: toNonNegativeNumber(options?.timing?.totalMs),
+      lastOnTs: typeof options?.timing?.lastOnTs === "number" ? options.timing.lastOnTs : null
+    },
+    tagNote: "",
+    coachNote: "",
+    stats: blankStats()
+  };
+}
+
+function starterPlayers() {
+  return [
+    makePlayer("Player 1", "1", "GK", "", { isStarter: true, onField: true }),
+    makePlayer("Player 2", "2", "DF", "", { isStarter: true, onField: true }),
+    makePlayer("Player 3", "3", "DF", "", { isStarter: true, onField: true }),
+    makePlayer("Player 4", "4", "MF", "", { isStarter: true, onField: true }),
+    makePlayer("Player 5", "5", "FW", "", { isStarter: true, onField: true })
+  ];
+}
+
+function makeLibraryPlayer(name = "", number = "", defaultPosition = "MF", defaultStarter = false) {
+  return {
+    id: "lp_" + cryptoRandom(),
+    name,
+    number,
+    defaultPosition: POSITIONS.includes(defaultPosition) ? defaultPosition : "Other",
+    defaultStarter: !!defaultStarter,
+    note: ""
+  };
+}
+
+function defaultPlayerLibrary() {
+  return [
+    makeLibraryPlayer("Player 1", "1", "GK", true),
+    makeLibraryPlayer("Player 2", "2", "DF", true),
+    makeLibraryPlayer("Player 3", "3", "DF", true),
+    makeLibraryPlayer("Player 4", "4", "MF", true),
+    makeLibraryPlayer("Player 5", "5", "FW", true)
+  ];
+}
+
+function playersFromLibrary() {
+  const source = Array.isArray(library.playerLibrary) && library.playerLibrary.length ? library.playerLibrary : defaultPlayerLibrary();
+  return source.map(lp => {
+    const copied = makePlayer(lp.name, lp.number, lp.defaultPosition, "", {
+      libraryId: lp.id,
+      isStarter: !!lp.defaultStarter,
+      onField: !!lp.defaultStarter
+    });
+    copied.tagNote = lp.note || "";
+    return copied;
+  });
+}
+
+function makeGame(meta = {}, players = null) {
+  const now = Date.now();
+  return {
+    id: "g_" + cryptoRandom(),
+    createdAt: now,
+    updatedAt: now,
+    meta: {
+      teamName: text(meta.teamName, "Our Team"),
+      opponentName: text(meta.opponentName, "Opponent"),
+      date: meta.date || "",
+      venue: meta.venue || "",
+      period: meta.period || "",
+      opponentScore: toNonNegativeInt(meta.opponentScore),
+      matchLength: toPositiveInt(meta.matchLength, 90),
+      teamCoachNotes: meta.teamCoachNotes || "",
+      trainingPriorities: meta.trainingPriorities || ""
+    },
+    possession: { oursMs: 0, theirsMs: 0, active: "none", lastSwitchTs: null },
+    clock: { elapsedMs: 0, running: false, lastStartTs: null, status: "pre-match", finishedAt: null },
+    players: Array.isArray(players) && players.length ? players : playersFromLibrary(),
+    events: []
+  };
+}
+
+function defaultLibrary() { return { version: 7, activeGameId: null, games: [], playerLibrary: defaultPlayerLibrary() }; }
+
+function hydratePlayer(p, idx = 0) {
+  const player = makePlayer(
+    text(p?.name, `Player ${idx + 1}`),
+    String(p?.number ?? ""),
+    POSITIONS.includes(p?.position) ? p.position : "Other",
+    p?.minutes === "" || p?.minutes === null || typeof p?.minutes === "undefined" ? "" : Math.round(playerMinutesValue(game, p)),
+    {
+      libraryId: String(p?.libraryId ?? ""),
+      isStarter: !!p?.isStarter,
+      onField: !!p?.onField,
+      timing: p?.timing || {}
+    }
+  );
+  player.id = p?.id || player.id;
+  if ((!p?.timing || !toNonNegativeNumber(p?.timing?.totalMs)) && toNonNegativeInt(p?.minutes) > 0) {
+    player.timing.totalMs = toNonNegativeInt(p.minutes) * 60000;
+  }
+  player.tagNote = String(p?.tagNote ?? "");
+  player.coachNote = String(p?.coachNote ?? "");
+  player.stats = { ...blankStats(), ...(p?.stats || {}) };
+  statKeys.forEach(k => player.stats[k] = toNonNegativeInt(player.stats[k]));
+  player.stats.passesCompleted = Math.min(player.stats.passesCompleted, player.stats.passesAttempted);
+  player.stats.shotsOnGoal = Math.min(player.stats.shotsOnGoal, player.stats.shots);
+  return player;
+}
+
+function hydrateLibraryPlayer(lp, idx = 0) {
+  const player = makeLibraryPlayer(
+    text(lp?.name, `Player ${idx + 1}`),
+    String(lp?.number ?? ""),
+    POSITIONS.includes(lp?.defaultPosition) ? lp.defaultPosition : "Other",
+    !!lp?.defaultStarter
+  );
+  player.id = lp?.id || player.id;
+  player.note = String(lp?.note ?? "");
+  return player;
+}
+
+function hydrateGame(g) {
+  const fallback = makeGame();
+  const meta = g?.meta || g?.match || {};
+  const game = {
+    id: g?.id || fallback.id,
+    createdAt: toNonNegativeNumber(g?.createdAt) || Date.now(),
+    updatedAt: toNonNegativeNumber(g?.updatedAt) || Date.now(),
+    meta: {
+      teamName: text(meta.teamName, "Our Team"),
+      opponentName: text(meta.opponentName, "Opponent"),
+      date: meta.date || "",
+      venue: meta.venue || "",
+      period: meta.period || "",
+      opponentScore: toNonNegativeInt(meta.opponentScore),
+      matchLength: toPositiveInt(meta.matchLength, 90),
+      teamCoachNotes: String(meta.teamCoachNotes ?? meta.notes ?? ""),
+      trainingPriorities: String(meta.trainingPriorities ?? "")
+    },
+    possession: {
+      oursMs: toNonNegativeNumber(g?.possession?.oursMs),
+      theirsMs: toNonNegativeNumber(g?.possession?.theirsMs),
+      active: ["ours", "theirs", "none"].includes(g?.possession?.active) ? g.possession.active : "none",
+      lastSwitchTs: typeof g?.possession?.lastSwitchTs === "number" ? g.possession.lastSwitchTs : null
+    },
+    clock: {
+      elapsedMs: toNonNegativeNumber(g?.clock?.elapsedMs),
+      running: !!g?.clock?.running,
+      lastStartTs: typeof g?.clock?.lastStartTs === "number" ? g.clock.lastStartTs : null,
+      status: ["pre-match", "running", "paused", "full-time"].includes(g?.clock?.status) ? g.clock.status : "pre-match",
+      finishedAt: typeof g?.clock?.finishedAt === "number" ? g.clock.finishedAt : null
+    },
+    players: Array.isArray(g?.players) && g.players.length ? g.players.map(hydratePlayer) : playersFromLibrary(),
+    events: Array.isArray(g?.events) ? g.events.filter(e => e && typeof e === "object").slice(-2000) : []
+  };
+  return game;
+}
+
+function migrateOldSingleMatch() {
+  try {
+    const raw = localStorage.getItem(OLD_STORAGE_KEY);
+    if (!raw) return null;
+    const old = JSON.parse(raw);
+    const migrated = hydrateGame(old);
+    migrated.id = "g_" + cryptoRandom();
+    migrated.createdAt = Date.now();
+    migrated.updatedAt = Date.now();
+    return migrated;
+  } catch {
+    return null;
+  }
+}
+
+function hydrateLibrary(candidate) {
+  const lib = defaultLibrary();
+  if (!candidate || typeof candidate !== "object") return lib;
+  lib.version = 7;
+  lib.playerLibrary = Array.isArray(candidate.playerLibrary) && candidate.playerLibrary.length
+    ? candidate.playerLibrary.map(hydrateLibraryPlayer)
+    : defaultPlayerLibrary();
+  lib.games = Array.isArray(candidate.games) ? candidate.games.map(hydrateGame) : [];
+  lib.activeGameId = lib.games.some(g => g.id === candidate.activeGameId) ? candidate.activeGameId : (lib.games[0]?.id || null);
+  return lib;
+}
+
+function loadLibrary() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) return hydrateLibrary(JSON.parse(raw));
+    for (const priorKey of PRIOR_STORAGE_KEYS) {
+      const prior = localStorage.getItem(priorKey);
+      if (prior) return hydrateLibrary(JSON.parse(prior));
+    }
+    const migrated = migrateOldSingleMatch();
+    if (migrated) return { version: 7, activeGameId: migrated.id, games: [migrated], playerLibrary: defaultPlayerLibrary() };
+    return defaultLibrary();
+  } catch (err) {
+    console.warn("Could not load saved soccer library.", err);
+    return defaultLibrary();
+  }
+}
+
+let library = loadLibrary();
+
+function saveLibrary() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(library));
+  } catch (err) {
+    console.warn("Could not save soccer library.", err);
+  }
+}
+
+function activeGame() { return library.games.find(g => g.id === library.activeGameId) || null; }
+function getGame(gameId) { return library.games.find(g => g.id === gameId) || null; }
+function getPlayer(game, playerId) { return game?.players.find(p => p.id === playerId) || null; }
+function touchGame(game) { if (game) game.updatedAt = Date.now(); }
+
+function liveMatchElapsed(game, now = Date.now()) {
+  if (!game?.clock) return 0;
+  return toNonNegativeNumber(game.clock.elapsedMs) + (game.clock.running && game.clock.lastStartTs ? Math.max(0, now - game.clock.lastStartTs) : 0);
+}
+
+function livePlayerMs(game, player, now = Date.now()) {
+  if (!player?.timing) return 0;
+  const base = toNonNegativeNumber(player.timing.totalMs);
+  if (game?.clock?.running && player.onField && player.timing.lastOnTs) {
+    return base + Math.max(0, now - player.timing.lastOnTs);
+  }
+  return base;
+}
+
+function playerMinutesValue(game, player) {
+  return livePlayerMs(game, player) / 60000;
+}
+
+function playerMinutesLabel(game, player) {
+  const min = playerMinutesValue(game, player);
+  return min <= 0 ? "0.0" : min.toFixed(1);
+}
+
+function syncLegacyMinutes(game, now = Date.now()) {
+  if (!game) return;
+  game.players.forEach(p => {
+    p.minutes = Math.round(livePlayerMs(game, p, now) / 60000);
+  });
+}
+
+function flushPlayerTiming(game, player, now = Date.now()) {
+  if (!game || !player?.timing) return;
+  if (game.clock.running && player.onField && player.timing.lastOnTs) {
+    player.timing.totalMs += Math.max(0, now - player.timing.lastOnTs);
+    player.timing.lastOnTs = now;
+  }
+}
+
+function flushAllPlayerTiming(game, now = Date.now()) {
+  if (!game) return;
+  game.players.forEach(p => flushPlayerTiming(game, p, now));
+}
+
+function flushMatchClock(game, now = Date.now()) {
+  if (!game?.clock || !game.clock.running || !game.clock.lastStartTs) return;
+  game.clock.elapsedMs += Math.max(0, now - game.clock.lastStartTs);
+  game.clock.lastStartTs = now;
+}
+
+function startMatchClock() {
+  const game = activeGame();
+  if (!game || game.clock.status === "full-time") return;
+  if (game.clock.running) return;
+  const now = Date.now();
+  game.clock.running = true;
+  game.clock.lastStartTs = now;
+  game.clock.status = "running";
+  game.players.forEach(p => {
+    if (p.onField) p.timing.lastOnTs = now;
+  });
+  touchGame(game); saveLibrary(); renderClockPanel(); renderRoster(); renderPlayerCards();
+}
+
+function pauseMatchClock() {
+  const game = activeGame();
+  if (!game || !game.clock.running) return;
+  const now = Date.now();
+  flushMatchClock(game, now);
+  flushAllPlayerTiming(game, now);
+  game.clock.running = false;
+  game.clock.lastStartTs = null;
+  game.clock.status = "paused";
+  game.players.forEach(p => p.timing.lastOnTs = null);
+  syncLegacyMinutes(game, now);
+  touchGame(game); saveLibrary(); renderClockPanel(); renderRoster(); renderPlayerCards(); renderGameKpiTable(); renderCumulativeDashboard();
+}
+
+function finishMatch() {
+  const game = activeGame();
+  if (!game || game.clock.status === "full-time") return;
+  const now = Date.now();
+  if (game.clock.running) {
+    flushMatchClock(game, now);
+    flushAllPlayerTiming(game, now);
+  }
+  flushPossession(game, now);
+  game.possession.active = "none";
+  game.possession.lastSwitchTs = null;
+  game.clock.running = false;
+  game.clock.lastStartTs = null;
+  game.clock.status = "full-time";
+  game.clock.finishedAt = now;
+  game.meta.period = "Full-Time";
+  game.players.forEach(p => p.timing.lastOnTs = null);
+  syncLegacyMinutes(game, now);
+  touchGame(game);
+  saveLibrary();
+  renderAll();
+  switchView("homeView");
+}
+
+
+function toggleOnField(playerId, desiredState = null) {
+  const game = activeGame();
+  const player = getPlayer(game, playerId);
+  if (!game || !player || game.clock.status === "full-time") return;
+  const now = Date.now();
+  flushPlayerTiming(game, player, now);
+  const nextState = typeof desiredState === "boolean" ? desiredState : !player.onField;
+  player.onField = nextState;
+  if (game.clock.running && nextState) player.timing.lastOnTs = now;
+  else player.timing.lastOnTs = null;
+  syncLegacyMinutes(game, now);
+  touchGame(game); saveLibrary(); renderClockPanel(); renderRoster(); renderPlayerCards(); renderGameKpiTable(); renderCumulativeDashboard();
+}
+
+
+
+function teamGoals(game) { return game.players.reduce((sum, p) => sum + toNonNegativeInt(p.stats.goals), 0); }
+function aggregateStats(game) {
+  const total = blankStats();
+  if (!game) return total;
+  game.players.forEach(p => statKeys.forEach(k => total[k] += toNonNegativeInt(p.stats[k])));
+  return total;
+}
+function defensiveActions(stats) { return toNonNegativeInt(stats.tacklesWon) + toNonNegativeInt(stats.interceptions); }
+function resultOfGame(game) {
+  const ours = teamGoals(game);
+  const theirs = toNonNegativeInt(game.meta.opponentScore);
+  if (ours > theirs) return "W";
+  if (ours < theirs) return "L";
+  return "D";
+}
+function resultLabel(game) {
+  const r = resultOfGame(game);
+  return r === "W" ? "Win" : r === "L" ? "Loss" : "Draw";
+}
+function resultClass(game) { return resultOfGame(game) === "W" ? "win" : resultOfGame(game) === "L" ? "loss" : "draw"; }
+
+function flushPossession(game, now = Date.now()) {
+  if (!game) return;
+  const poss = game.possession;
+  if (!poss.lastSwitchTs || poss.active === "none") return;
+  const elapsed = Math.max(0, now - poss.lastSwitchTs);
+  if (poss.active === "ours") poss.oursMs += elapsed;
+  if (poss.active === "theirs") poss.theirsMs += elapsed;
+  poss.lastSwitchTs = now;
+}
+
+function livePossession(game) {
+  if (!game) return { oursMs: 0, theirsMs: 0, total: 0, oursPct: null, theirsPct: null, active: "none" };
+  const poss = clone(game.possession);
+  if (poss.active !== "none" && poss.lastSwitchTs) {
+    const elapsed = Math.max(0, Date.now() - poss.lastSwitchTs);
+    if (poss.active === "ours") poss.oursMs += elapsed;
+    if (poss.active === "theirs") poss.theirsMs += elapsed;
+  }
+  const total = poss.oursMs + poss.theirsMs;
+  return {
+    ...poss,
+    total,
+    oursPct: total > 0 ? (poss.oursMs / total) * 100 : null,
+    theirsPct: total > 0 ? (poss.theirsMs / total) * 100 : null
+  };
+}
+
+function setPossession(active) {
+  const game = activeGame();
+  if (!game || game.clock?.status === "full-time") return;
+  flushPossession(game);
+  game.possession.active = active;
+  game.possession.lastSwitchTs = active === "none" ? null : Date.now();
+  touchGame(game);
+  saveLibrary();
+  renderTopSnapshot();
+  renderPossession();
+  renderGameCharts();
+}
+
+function resetPossession() {
+  const game = activeGame();
+  if (!game || game.clock?.status === "full-time") return;
+  if (!confirm("Reset possession timer for this active game?")) return;
+  game.possession = { oursMs: 0, theirsMs: 0, active: "none", lastSwitchTs: null };
+  touchGame(game);
+  saveLibrary();
+  renderTopSnapshot();
+  renderPossession();
+  renderGameCharts();
+}
+
+function getDeltas(action) {
+  switch (action) {
+    case "passComplete": return { passesAttempted: 1, passesCompleted: 1 };
+    case "passIncomplete": return { passesAttempted: 1 };
+    case "goal": return { goals: 1, shots: 1, shotsOnGoal: 1 };
+    case "assist": return { assists: 1 };
+    case "shotOn": return { shots: 1, shotsOnGoal: 1 };
+    case "shotOff": return { shots: 1 };
+    case "keyPass": return { keyPasses: 1 };
+    case "tackleWon": return { tacklesWon: 1 };
+    case "interception": return { interceptions: 1 };
+    case "turnover": return { turnovers: 1 };
+    case "save": return { saves: 1 };
+    default: return {};
+  }
+}
+
+function recordAction(playerId, action, sourceEl = null) {
+  const game = activeGame();
+  const player = getPlayer(game, playerId);
+  if (!game || !player || game.clock?.status === "full-time") return;
+  const deltas = getDeltas(action);
+  Object.entries(deltas).forEach(([k, v]) => player.stats[k] = toNonNegativeInt(player.stats[k]) + v);
+  player.stats.passesCompleted = Math.min(player.stats.passesCompleted, player.stats.passesAttempted);
+  player.stats.shotsOnGoal = Math.min(player.stats.shotsOnGoal, player.stats.shots);
+  const eventId = "e_" + cryptoRandom();
+  const event = {
+    id: eventId,
+    ts: Date.now(),
+    playerId,
+    playerName: player.name,
+    playerNumber: player.number,
+    action,
+    deltas
+  };
+  game.events.push(event);
+  game.events = game.events.slice(-2000);
+  touchGame(game);
+  saveLibrary();
+  showActionConfirmation(player, action, sourceEl);
+  renderTopSnapshot();
+  renderPlayerCards();
+  renderEventLog(eventId);
+  renderGameKpis();
+  renderGameKpiTable();
+  renderRemarks();
+  renderGameCharts();
+  renderCumulativeDashboard();
+}
+
+function undoLastEvent() {
+  const game = activeGame();
+  if (!game || !game.events.length) return;
+  const event = game.events.pop();
+  const player = getPlayer(game, event.playerId);
+  if (player) {
+    Object.entries(event.deltas || {}).forEach(([k, v]) => player.stats[k] = Math.max(0, toNonNegativeInt(player.stats[k]) - toNonNegativeInt(v)));
+    player.stats.passesCompleted = Math.min(player.stats.passesCompleted, player.stats.passesAttempted);
+    player.stats.shotsOnGoal = Math.min(player.stats.shotsOnGoal, player.stats.shots);
+  }
+  touchGame(game);
+  saveLibrary();
+  renderTopSnapshot();
+  renderPlayerCards();
+  renderEventLog();
+  renderGameDashboard();
+  renderCumulativeDashboard();
+}
+function deleteEvent(eventId) {
+  const game = activeGame();
+  if (!game || !eventId) return;
+  const index = game.events.findIndex(event => event.id === eventId);
+  if (index < 0) return;
+  if (!confirm("Delete this logged action and reverse its statistical effect?")) return;
+  const event = game.events[index];
+  const player = getPlayer(game, event.playerId);
+  if (player) {
+    Object.entries(event.deltas || {}).forEach(([k, v]) => player.stats[k] = Math.max(0, toNonNegativeInt(player.stats[k]) - toNonNegativeInt(v)));
+    player.stats.passesCompleted = Math.min(player.stats.passesCompleted, player.stats.passesAttempted);
+    player.stats.shotsOnGoal = Math.min(player.stats.shotsOnGoal, player.stats.shots);
+  }
+  game.events.splice(index, 1);
+  touchGame(game);
+  saveLibrary();
+  renderTopSnapshot();
+  renderPlayerCards();
+  renderEventLog();
+  renderGameKpis();
+  renderGameKpiTable();
+  renderRemarks();
+  renderGameCharts();
+  renderCumulativeDashboard();
+}
+
+
+function playerShotAccuracy(p) { return pct(p.stats.shotsOnGoal, p.stats.shots); }
+function playerPassAccuracy(p) { return pct(p.stats.passesCompleted, p.stats.passesAttempted); }
+function playerContributions(p) { return toNonNegativeInt(p.stats.goals) + toNonNegativeInt(p.stats.assists); }
+function playerInvolvement(p) { return toNonNegativeInt(p.stats.passesAttempted) + toNonNegativeInt(p.stats.shots) + defensiveActions(p.stats) + toNonNegativeInt(p.stats.keyPasses); }
+
+function evaluatePlayerStatus(p) {
+  const pa = playerPassAccuracy(p);
+  const sa = playerShotAccuracy(p);
+  const contrib = playerContributions(p);
+  const def = defensiveActions(p.stats);
+  const inv = playerInvolvement(p);
+  const turnovers = toNonNegativeInt(p.stats.turnovers);
+  if (inv < 3 && contrib === 0 && def === 0) return { label: "Limited Data", cls: "status-limited" };
+  if (contrib >= 2 || (contrib >= 1 && pa !== null && pa >= 80) || (p.position === "GK" && p.stats.saves >= 4)) return { label: "Standout", cls: "status-standout" };
+  if ((pa !== null && pa >= 82 && p.stats.passesAttempted >= 8) || contrib >= 1 || def >= 4 || (sa !== null && sa >= 60 && p.stats.shots >= 3)) return { label: "Positive", cls: "status-positive" };
+  if ((pa !== null && pa < 60 && p.stats.passesAttempted >= 8) || turnovers >= 5 || (p.position === "FW" && p.stats.shots >= 3 && (sa ?? 0) < 34)) return { label: "Needs Focus", cls: "status-focus" };
+  return { label: "Mixed", cls: "status-mixed" };
+}
+
+function playerRemarks(p) {
+  const remarks = [];
+  const pa = playerPassAccuracy(p);
+  const sa = playerShotAccuracy(p);
+  const contrib = playerContributions(p);
+  const def = defensiveActions(p.stats);
+  const inv = playerInvolvement(p);
+  const turnovers = toNonNegativeInt(p.stats.turnovers);
+
+  if (p.stats.passesAttempted >= 6) {
+    if (pa >= 85) remarks.push("Strong ball security and passing execution. Maintain speed of circulation while adding progressive options where available.");
+    else if (pa >= 72) remarks.push("Passing was functional, but there is room to sharpen precision under pressure and improve selection on forward passes.");
+    else remarks.push("Passing efficiency was low. Review body shape, pre-scan, first touch, and risk selection.");
+  } else {
+    remarks.push("Passing sample is small. Treat completion percentage cautiously unless the role deliberately had limited ball involvement.");
+  }
+
+  if (contrib >= 2) remarks.push("High direct attacking return through goals and/or assists.");
+  else if (contrib === 1) remarks.push("Delivered a direct attacking return with one goal contribution.");
+
+  if (p.stats.keyPasses >= 2) remarks.push("Created multiple chances. Continue encouraging line-breaking passes, cut-backs, and final-third composure.");
+  else if (["MF", "FW"].includes(p.position) && p.stats.keyPasses === 0) remarks.push("No chance creation was recorded. Review support angles, timing of combinations, and final-third decisions.");
+
+  if (p.stats.shots >= 2) {
+    if (sa !== null && sa >= 50) remarks.push("Shot accuracy was effective, with a meaningful share of efforts testing the goalkeeper.");
+    else remarks.push("Shooting volume exists, but accuracy needs work. Review composure, body alignment, and shot selection.");
+  } else if (p.position === "FW" && p.stats.shots === 0) {
+    remarks.push("No shots were recorded for a forward role. Review service, movement between defenders, and timing of runs.");
+  }
+
+  if (def >= 4) remarks.push("Strong defensive involvement through tackles and interceptions.");
+  else if (["DF", "MF"].includes(p.position) && def === 0) remarks.push("No defensive actions were recorded. Confirm whether this reflects the tactical role, event logging, or a need for greater defensive engagement.");
+
+  if (turnovers >= 5) remarks.push("Turnovers were high. Focus on ball protection, simpler exits under pressure, and support distances.");
+  else if (turnovers >= 2) remarks.push("A few turnovers were recorded. Review whether earlier scanning or faster release could reduce risk.");
+
+  if (p.position === "GK") {
+    if (p.stats.saves >= 3) remarks.push("Goalkeeper recorded several saves. Distribution and command of the box should be reviewed separately from shot-stopping.");
+    else if (p.stats.saves === 0) remarks.push("No saves were recorded. This may reflect low opposition threat rather than poor goalkeeper involvement.");
+  }
+
+  if (inv < 3 && remarks.length < 3) remarks.unshift("Limited recorded involvement. Avoid strong conclusions without coach observation or video context.");
+  return remarks.length ? remarks : ["Recorded statistics are neutral. Add coach observation, role expectations, and video review context."];
+}
+
+function switchView(viewId) {
+  if (viewId === "analysisView") {
+    renderAnalysisGameSelector();
+    const select = document.getElementById("analysisGameSelect");
+    if (select?.value && activeGame()?.clock?.status !== "full-time") {
+      library.activeGameId = select.value;
+      saveLibrary();
+      renderTopSnapshot();
+    }
+    setEmptyStates();
+  }
+  document.querySelectorAll(".view").forEach(v => v.classList.toggle("active", v.id === viewId));
+  document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t.dataset.view === viewId));
+  if (viewId === "analysisView") {
+    renderSetupInputs();
+    renderGameKpis();
+    renderGameKpiTable();
+    renderCoachNotes();
+    renderRemarks();
+    renderGameCharts();
+  }
+  if (viewId === "cumulativeView") renderCumulativeCharts();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function renderTopSnapshot() {
+  const game = activeGame();
+  const team = document.getElementById("topTeamName");
+  const opp = document.getElementById("topOpponentName");
+  const ours = document.getElementById("topTeamScore");
+  const theirs = document.getElementById("topOpponentScore");
+  const date = document.getElementById("topMatchDate");
+  const poss = document.getElementById("topPossession");
+  if (!game) {
+    team.textContent = "No active game";
+    opp.textContent = "Opponent";
+    ours.textContent = "—";
+    theirs.textContent = "—";
+    date.textContent = "Create or open a game from Home.";
+    poss.textContent = "Possession: —";
+    return;
+  }
+  const live = livePossession(game);
+  team.textContent = game.meta.teamName;
+  opp.textContent = game.meta.opponentName;
+  ours.textContent = teamGoals(game);
+  theirs.textContent = toNonNegativeInt(game.meta.opponentScore);
+  date.textContent = `${fmtDate(game.meta.date)}${game.meta.venue ? ` • ${game.meta.venue}` : ""}${game.meta.period ? ` • ${game.meta.period}` : ""}`;
+  poss.textContent = `Possession: ${fmtPct(live.oursPct)} / ${fmtPct(live.theirsPct)}`;
+}
+
+function renderRosterSourceOptions() {
+  const select = document.getElementById("newRosterSource");
+  const current = select.value;
+  select.innerHTML = `<option value="library">Player library — default for new games</option><option value="starter">Blank 5-player starter template</option>` + library.games.map(g => {
+    return `<option value="${esc(g.id)}">Copy roster from: ${esc(fmtDate(g.meta.date))} vs ${esc(g.meta.opponentName)}</option>`;
+  }).join("");
+  if ([...select.options].some(o => o.value === current)) select.value = current;
+  else select.value = "library";
+}
+
+function renderHome() {
+  renderRosterSourceOptions();
+  renderPlayerLibrary();
+  const grid = document.getElementById("gamesGrid");
+  if (!library.games.length) {
+    grid.innerHTML = `<div class="empty-card" style="grid-column:1/-1;"><h3>No games saved yet</h3><p>Create your first game above. The cumulative dashboard will build as matches are added.</p></div>`;
+    return;
+  }
+  const games = [...library.games].sort((a, b) => (b.meta.date || "").localeCompare(a.meta.date || "") || (b.updatedAt - a.updatedAt));
+  grid.innerHTML = games.map(game => {
+    const stats = aggregateStats(game);
+    const live = livePossession(game);
+    const active = game.id === library.activeGameId;
+    return `
+      <article class="match-card">
+        <div class="match-card-header">
+          <div>
+            <div class="btn-row" style="margin-bottom:8px;">
+              ${active ? `<span class="badge active">Active game</span>` : ""}
+              <span class="badge ${resultClass(game)}">${resultLabel(game)}</span>
+            </div>
+            <h3>${esc(game.meta.teamName)} vs ${esc(game.meta.opponentName)}</h3>
+            <div class="date">${esc(fmtDate(game.meta.date))}${game.meta.venue ? ` • ${esc(game.meta.venue)}` : ""}</div>
+          </div>
+          <div class="score-chip">${teamGoals(game)}–${toNonNegativeInt(game.meta.opponentScore)}</div>
+        </div>
+        <div class="match-meta-row">
+          <div class="small-box"><div class="mini-label">Poss.</div><div class="mini-value">${fmtPct(live.oursPct)}</div></div>
+          <div class="small-box"><div class="mini-label">Pass Acc.</div><div class="mini-value">${fmtPct(pct(stats.passesCompleted, stats.passesAttempted))}</div></div>
+          <div class="small-box"><div class="mini-label">Shots / SOT</div><div class="mini-value">${stats.shots} / ${stats.shotsOnGoal}</div></div>
+          <div class="small-box"><div class="mini-label">Players</div><div class="mini-value">${game.players.length}</div></div>
+        </div>
+        <p class="card-copy">${esc(updatedLabel(game.updatedAt))}</p>
+        <div class="match-actions">
+          <button class="btn-primary btn-small" data-home-action="open" data-game="${esc(game.id)}">Open Game</button>
+          ${game.clock?.status === "full-time" ? `<button class="btn-secondary btn-small" data-home-action="analysis" data-game="${esc(game.id)}">Open Analysis</button>` : ""}
+          <button class="btn-purple btn-small" data-home-action="newfrom" data-game="${esc(game.id)}">New Game from Roster</button>
+          <button class="btn-danger btn-small" data-home-action="delete" data-game="${esc(game.id)}">Delete</button>
+        </div>
+      </article>`;
+  }).join("");
+}
+
+function setEmptyStates() {
+  const hasGame = !!activeGame();
+  const finished = !!activeGame() && activeGame().clock?.status === "full-time";
+  const hasFinishedAnalysis = finishedGames().length > 0;
+  document.getElementById("trackerEmpty").classList.toggle("hidden", hasGame);
+  document.getElementById("trackerContent").classList.toggle("hidden", !hasGame);
+  document.getElementById("analysisEmpty").classList.toggle("hidden", hasFinishedAnalysis);
+  document.getElementById("analysisContent").classList.toggle("hidden", !hasFinishedAnalysis);
+  const banner = document.getElementById("trackerReadOnlyBanner");
+  if (banner) banner.classList.toggle("hidden", !finished);
+}
+
+function renderSetupInputs() {
+  const game = activeGame();
+  if (!game) return;
+  document.getElementById("teamName").value = game.meta.teamName;
+  document.getElementById("opponentName").value = game.meta.opponentName;
+  document.getElementById("matchDate").value = game.meta.date;
+  document.getElementById("venue").value = game.meta.venue;
+  document.getElementById("period").value = game.meta.period;
+  document.getElementById("opponentScore").value = toNonNegativeInt(game.meta.opponentScore);
+  document.getElementById("matchLength").value = toPositiveInt(game.meta.matchLength, 90);
+  document.getElementById("ourCalculatedScore").value = `${teamGoals(game)} calculated from player goals`;
+}
+
+function renderClockPanel() {
+  const game = activeGame();
+  if (!game) return;
+  const elapsed = liveMatchElapsed(game);
+  const statusLabel = game.clock.status === "full-time" ? "Full Time"
+    : game.clock.running ? "Clock running"
+    : game.clock.status === "paused" ? "Clock paused"
+    : "Pre-match";
+  const display = document.getElementById("matchClockDisplay");
+  const status = document.getElementById("matchClockStatus");
+  if (display) display.textContent = fmtClock(elapsed);
+  if (status) status.textContent = statusLabel;
+  const locked = game.clock.status === "full-time";
+  const startBtn = document.getElementById("startMatchClockBtn");
+  const pauseBtn = document.getElementById("pauseMatchClockBtn");
+  const fullBtn = document.getElementById("fullTimeBtn");
+  if (startBtn) startBtn.disabled = locked;
+  if (pauseBtn) pauseBtn.disabled = locked;
+  if (fullBtn) fullBtn.disabled = locked;
+}
+
+function updateLiveMinuteDisplays() {
+  const game = activeGame();
+  if (!game) return;
+  document.querySelectorAll("[data-player-minutes]").forEach(el => {
+    const player = getPlayer(game, el.dataset.playerMinutes);
+    if (player) el.textContent = `${playerMinutesLabel(game, player)} min`;
+  });
+}
+
+
+function renderPlayerLibrary() {
+  const grid = document.getElementById("playerLibraryGrid");
+  if (!grid) return;
+  if (!library.playerLibrary.length) {
+    grid.innerHTML = `<div class="empty-card"><h3>No library players yet</h3><p>Add squad members once here. New games will then load them automatically.</p></div>`;
+    return;
+  }
+  grid.innerHTML = library.playerLibrary.map(lp => `
+    <article class="library-player-row" data-library-player="${esc(lp.id)}">
+      <div class="field"><label>Number</label><input data-library-field="number" data-library-id="${esc(lp.id)}" type="text" value="${esc(lp.number)}"></div>
+      <div class="field"><label>Name</label><input data-library-field="name" data-library-id="${esc(lp.id)}" type="text" value="${esc(lp.name)}"></div>
+      <div class="field"><label>Default pos.</label><select data-library-field="defaultPosition" data-library-id="${esc(lp.id)}">${POSITIONS.map(pos => `<option ${lp.defaultPosition === pos ? "selected" : ""}>${pos}</option>`).join("")}</select></div>
+      <div class="field"><label><input data-library-field="defaultStarter" data-library-id="${esc(lp.id)}" type="checkbox" ${lp.defaultStarter ? "checked" : ""}>Default starter</label></div>
+      <div class="field"><label>Default note</label><input data-library-field="note" data-library-id="${esc(lp.id)}" type="text" value="${esc(lp.note || "")}" placeholder="captain, winger, etc."></div>
+      <div><button class="btn-danger btn-small" data-remove-library-player="${esc(lp.id)}">Remove</button></div>
+    </article>`).join("");
+}
+
+function renderPossession() {
+  const game = activeGame();
+  if (!game) return;
+  const live = livePossession(game);
+  const board = document.getElementById("possessionBoard");
+  board.innerHTML = `
+    <article class="poss-card ${live.active === "ours" ? "active" : ""}">
+      <div class="poss-name">${esc(game.meta.teamName)}</div>
+      <div class="poss-time mono">${fmtClock(live.oursMs)}</div>
+      <div class="poss-pct">${fmtPct(live.oursPct)}</div>
+    </article>
+    <article class="poss-card ${live.active === "theirs" ? "active" : ""}">
+      <div class="poss-name">${esc(game.meta.opponentName)}</div>
+      <div class="poss-time mono">${fmtClock(live.theirsMs)}</div>
+      <div class="poss-pct">${fmtPct(live.theirsPct)}</div>
+    </article>`;
+  const locked = game.clock?.status === "full-time";
+  ["possessionOursBtn", "possessionTheirsBtn", "possessionPauseBtn", "possessionResetBtn"].forEach(id => {
+    const btn = document.getElementById(id);
+    if (btn) btn.disabled = locked;
+  });
+}
+
+function renderRoster() {
+  const game = activeGame();
+  if (!game) return;
+  const body = document.getElementById("rosterBody");
+  body.innerHTML = game.players.map(p => `
+    <tr data-player-row="${esc(p.id)}">
+      <td><input data-player-field="number" data-player="${esc(p.id)}" type="text" value="${esc(p.number)}" placeholder="#"></td>
+      <td><input class="name-input" data-player-field="name" data-player="${esc(p.id)}" type="text" value="${esc(p.name)}" placeholder="Player name"></td>
+      <td><select data-player-field="position" data-player="${esc(p.id)}">${POSITIONS.map(pos => `<option ${p.position === pos ? "selected" : ""}>${pos}</option>`).join("")}</select></td>
+      <td style="text-align:center;"><input data-player-field="isStarter" data-player="${esc(p.id)}" type="checkbox" ${p.isStarter ? "checked" : ""}></td>
+      <td style="text-align:center;"><input data-player-field="onField" data-player="${esc(p.id)}" type="checkbox" ${p.onField ? "checked" : ""} ${game.clock.status === "full-time" ? "disabled" : ""}></td>
+      <td><span class="minute-chip" data-player-minutes="${esc(p.id)}">${playerMinutesLabel(game, p)} min</span></td>
+      <td><input data-player-field="tagNote" data-player="${esc(p.id)}" type="text" value="${esc(p.tagNote)}" placeholder="e.g. captain, return from injury"></td>
+      <td><button class="btn-danger btn-small" data-remove-player="${esc(p.id)}">Remove</button></td>
+    </tr>`).join("");
+}
+
+function renderPlayerCards() {
+  const game = activeGame();
+  if (!game) return;
+  const grid = document.getElementById("playerCards");
+  if (!game.players.length) {
+    grid.innerHTML = `<div class="empty-card" style="grid-column:1/-1;"><h3>No players added</h3><p>Add a player above before recording live actions.</p></div>`;
+    return;
+  }
+  grid.innerHTML = game.players.map(p => {
+    const status = evaluatePlayerStatus(p);
+    const pa = fmtPct(playerPassAccuracy(p));
+    const fieldState = p.onField ? "on" : "off";
+    const liveDisabled = game.clock.status === "full-time" ? "disabled" : "";
+    return `
+      <article class="stat-card ${p.onField ? "" : "bench"} ${game.clock.status === "full-time" ? "finished" : ""}">
+        <div class="stat-card-header">
+          <div class="player-identity">
+            <h3>#${esc(p.number || "—")} ${esc(p.name || "Unnamed Player")}</h3>
+            <div class="meta">${esc(p.position)}${p.tagNote ? ` • ${esc(p.tagNote)}` : ""}</div>
+          </div>
+          <div class="snapshot-score"><strong>${playerContributions(p)} G+A</strong>${pa} pass acc.</div>
+        </div>
+        <div class="btn-row" style="margin-bottom:10px;">
+          <span class="status-pill ${status.cls}">${status.label}</span>
+          <span class="inline-badge">Shots ${p.stats.shots} • SOT ${p.stats.shotsOnGoal}</span>
+          <span class="pitch-pill ${fieldState}">${p.onField ? "On field" : "Bench"}</span>
+          <span class="minute-chip" data-player-minutes="${esc(p.id)}">${playerMinutesLabel(game, p)} min</span>
+          <button class="btn-secondary btn-small" data-toggle-field="${esc(p.id)}" ${game.clock.status === "full-time" ? "disabled" : ""}>${p.onField ? "Move to Bench" : "Put On Field"}</button>
+        </div>
+        <div class="live-actions">
+          <button class="btn-good" data-stat-action="passComplete" data-player="${esc(p.id)}" ${liveDisabled}>Pass ✓</button>
+          <button class="btn-warn" data-stat-action="passIncomplete" data-player="${esc(p.id)}" ${liveDisabled}>Pass ✕</button>
+          <button class="btn-primary" data-stat-action="goal" data-player="${esc(p.id)}" ${liveDisabled}>Goal</button>
+          <button class="btn-secondary" data-stat-action="assist" data-player="${esc(p.id)}" ${liveDisabled}>Assist</button>
+          <button class="btn-primary" data-stat-action="shotOn" data-player="${esc(p.id)}" ${liveDisabled}>Shot on Goal</button>
+          <button class="btn-warn" data-stat-action="shotOff" data-player="${esc(p.id)}" ${liveDisabled}>Shot Off</button>
+          <button class="btn-purple" data-stat-action="keyPass" data-player="${esc(p.id)}" ${liveDisabled}>Chance Created</button>
+          <button class="btn-good" data-stat-action="tackleWon" data-player="${esc(p.id)}" ${liveDisabled}>Tackle Won</button>
+          <button class="btn-good" data-stat-action="interception" data-player="${esc(p.id)}" ${liveDisabled}>Interception</button>
+          <button class="btn-danger" data-stat-action="turnover" data-player="${esc(p.id)}" ${liveDisabled}>Turnover</button>
+          <button class="btn-secondary" data-stat-action="save" data-player="${esc(p.id)}" ${liveDisabled}>Save</button>
+        </div>
+      </article>`;
+  }).join("");
+}
+
+function showActionConfirmation(player, action, sourceEl = null) {
+  const wrap = document.getElementById("actionToastWrap");
+  if (wrap) {
+    const toast = document.createElement("div");
+    toast.className = "action-toast";
+    toast.innerHTML = `<strong>Logged: ${esc(actionLabels[action] || action)}</strong><div class="small">#${esc(player.number || "—")} ${esc(player.name || "Player")}</div>`;
+    wrap.appendChild(toast);
+    window.setTimeout(() => toast.remove(), 2050);
+  }
+  if (sourceEl) {
+    sourceEl.classList.remove("stat-flash");
+    void sourceEl.offsetWidth;
+    sourceEl.classList.add("stat-flash");
+    window.setTimeout(() => sourceEl.classList.remove("stat-flash"), 650);
+    const card = sourceEl.closest(".stat-card");
+    if (card) {
+      card.classList.remove("card-flash");
+      void card.offsetWidth;
+      card.classList.add("card-flash");
+      window.setTimeout(() => card.classList.remove("card-flash"), 900);
+    }
+  }
+}
+
+function renderEventLog(highlightEventId = null) {
+  const game = activeGame();
+  if (!game) return;
+  const list = document.getElementById("eventList");
+  if (!game.events.length) {
+    list.innerHTML = `<div class="notice">No events recorded yet.</div>`;
+    return;
+  }
+  const events = [...game.events].slice(-30).reverse();
+  list.innerHTML = events.map(event => {
+    let time = "";
+    try { time = new Date(event.ts).toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit", second: "2-digit" }); } catch { time = "Recorded"; }
+    const highlight = event.id === highlightEventId ? " just-added" : "";
+    return `<article class="event${highlight}"><div class="time">${esc(time)}</div><div class="copy"><strong>#${esc(event.playerNumber || "—")} ${esc(event.playerName || "Player")}</strong> — ${esc(actionLabels[event.action] || event.action)}</div><div class="event-actions"><span class="inline-badge">Saved</span><button class="btn-icon-danger" data-delete-event="${esc(event.id)}" title="Delete this entry">Delete</button></div></article>`;
+  }).join("");
+}
+
+function gameKpiCards(game) {
+  const stats = aggregateStats(game);
+  const live = livePossession(game);
+  const passAcc = pct(stats.passesCompleted, stats.passesAttempted);
+  const shotAcc = pct(stats.shotsOnGoal, stats.shots);
+  return [
+    ["Score", `${teamGoals(game)}–${toNonNegativeInt(game.meta.opponentScore)}`, resultLabel(game)],
+    ["Possession", fmtPct(live.oursPct), `${fmtClock(live.oursMs)} tracked`],
+    ["Pass Accuracy", fmtPct(passAcc), `${stats.passesCompleted}/${stats.passesAttempted} completed`],
+    ["Shots", `${stats.shots}`, `${stats.shotsOnGoal} on goal`],
+    ["Shot Accuracy", fmtPct(shotAcc), "SOT ÷ shots"],
+    ["Chances", `${stats.keyPasses}`, "Recorded key passes"],
+    ["Defensive Actions", `${defensiveActions(stats)}`, "Tackles + interceptions"],
+    ["Turnovers", `${stats.turnovers}`, "Recorded losses"],
+  ];
+}
+
+function renderGameKpis() {
+  const game = activeGame();
+  if (!game) return;
+  const grid = document.getElementById("gameKpis");
+  grid.innerHTML = gameKpiCards(game).map(([label, value, sub]) => `<article class="metric"><div class="label">${esc(label)}</div><div class="value">${esc(value)}</div><div class="sub">${esc(sub)}</div></article>`).join("");
+}
+
+function renderGameKpiTable() {
+  const game = activeGame();
+  if (!game) return;
+  const body = document.getElementById("gameKpiTableBody");
+  body.innerHTML = [...game.players].sort(sortByNameNumber).map(p => {
+    const status = evaluatePlayerStatus(p);
+    return `<tr>
+      <td>${esc(p.number || "—")}</td><td>${esc(p.name || "Unnamed Player")}</td><td>${esc(p.position)}</td><td>${playerMinutesLabel(game, p)}</td>
+      <td>${p.stats.passesCompleted}/${p.stats.passesAttempted}</td><td>${fmtPct(playerPassAccuracy(p))}</td>
+      <td>${p.stats.goals}</td><td>${p.stats.assists}</td><td>${p.stats.shots}</td><td>${p.stats.shotsOnGoal}</td><td>${fmtPct(playerShotAccuracy(p))}</td>
+      <td>${p.stats.keyPasses}</td><td>${defensiveActions(p.stats)}</td><td>${p.stats.turnovers}</td><td><span class="status-pill ${status.cls}">${status.label}</span></td>
+    </tr>`;
+  }).join("");
+}
+
+function renderCoachNotes() {
+  const game = activeGame();
+  if (!game) return;
+  document.getElementById("teamCoachNotes").value = game.meta.teamCoachNotes || "";
+  document.getElementById("trainingPriorities").value = game.meta.trainingPriorities || "";
+}
+
+function renderRemarks() {
+  const game = activeGame();
+  if (!game) return;
+  const grid = document.getElementById("remarksGrid");
+  if (!game.players.length) {
+    grid.innerHTML = `<div class="empty-card" style="grid-column:1/-1;"><h3>No players available</h3><p>Add players on the Live Match Entry page.</p></div>`;
+    return;
+  }
+  grid.innerHTML = [...game.players].sort(sortByNameNumber).map(p => {
+    const status = evaluatePlayerStatus(p);
+    const remarks = playerRemarks(p);
+    return `<article class="remark-card">
+      <div class="remark-head">
+        <div><h3>#${esc(p.number || "—")} ${esc(p.name || "Unnamed Player")}</h3><div class="subtle">${esc(p.position)} • ${p.minutes === "" ? "Minutes not set" : `${Math.round(playerMinutesValue(game, p))} min`}</div></div>
+        <span class="status-pill ${status.cls}">${status.label}</span>
+      </div>
+      <ul>${remarks.map(r => `<li>${esc(r)}</li>`).join("")}</ul>
+      <div class="field">
+        <label for="coach_${esc(p.id)}">Coach player note</label>
+        <textarea class="compact" id="coach_${esc(p.id)}" data-coach-player-note="${esc(p.id)}" placeholder="Individual feedback, tactical instruction, next action..."></textarea>
+      </div>
+    </article>`;
+  }).join("");
+  game.players.forEach(p => {
+    const textarea = document.querySelector(`[data-coach-player-note="${CSS.escape(p.id)}"]`);
+    if (textarea) textarea.value = p.coachNote || "";
+  });
+}
+
+function normaliseKey(name, number) {
+  const n = String(name || "Unnamed Player").trim().toLowerCase();
+  const num = String(number || "").trim().toLowerCase();
+  return `${num}__${n}`;
+}
+
+function cumulativeModel() {
+  const games = library.games;
+  const model = {
+    gamesPlayed: games.length,
+    wins: 0, draws: 0, losses: 0,
+    goalsFor: 0, goalsAgainst: 0,
+    possessionOursMs: 0, possessionTheirsMs: 0,
+    stats: blankStats(),
+    players: new Map(),
+    gameRows: []
+  };
+  games.forEach(game => {
+    flushPossession(game, Date.now());
+    const result = resultOfGame(game);
+    if (result === "W") model.wins += 1;
+    if (result === "D") model.draws += 1;
+    if (result === "L") model.losses += 1;
+    const gFor = teamGoals(game);
+    const gAgainst = toNonNegativeInt(game.meta.opponentScore);
+    model.goalsFor += gFor;
+    model.goalsAgainst += gAgainst;
+    const stats = aggregateStats(game);
+    statKeys.forEach(k => model.stats[k] += stats[k]);
+    const poss = livePossession(game);
+    model.possessionOursMs += poss.oursMs;
+    model.possessionTheirsMs += poss.theirsMs;
+    model.gameRows.push({ game, stats, gFor, gAgainst, poss, result });
+    game.players.forEach(p => {
+      const key = normaliseKey(p.name, p.number);
+      if (!model.players.has(key)) {
+        model.players.set(key, {
+          number: p.number,
+          name: p.name,
+          positions: new Set(),
+          games: 0,
+          minutes: 0,
+          stats: blankStats()
+        });
+      }
+      const row = model.players.get(key);
+      row.positions.add(p.position);
+      row.games += 1;
+      row.minutes += p.minutes === "" ? 0 : Math.round(playerMinutesValue(game, p));
+      statKeys.forEach(k => row.stats[k] += toNonNegativeInt(p.stats[k]));
+    });
+  });
+  model.playersArray = [...model.players.values()].map(p => ({ ...p, positions: [...p.positions].join("/") })).sort(sortByNameNumber);
+  return model;
+}
+
+function renderCumulativeKpis() {
+  const model = cumulativeModel();
+  const totalPossMs = model.possessionOursMs + model.possessionTheirsMs;
+  const possPct = totalPossMs > 0 ? (model.possessionOursMs / totalPossMs) * 100 : null;
+  const passAcc = pct(model.stats.passesCompleted, model.stats.passesAttempted);
+  const shotAcc = pct(model.stats.shotsOnGoal, model.stats.shots);
+  const ppg = model.gamesPlayed > 0 ? ((model.wins * 3 + model.draws) / model.gamesPlayed).toFixed(2) : "—";
+  const cards = [
+    ["Games", `${model.gamesPlayed}`, `${model.wins}W • ${model.draws}D • ${model.losses}L`],
+    ["Points/Game", `${ppg}`, "W=3, D=1"],
+    ["Goals", `${model.goalsFor}–${model.goalsAgainst}`, "For – Against"],
+    ["Possession", fmtPct(possPct), "Weighted by tracked possession time"],
+    ["Pass Accuracy", fmtPct(passAcc), `${model.stats.passesCompleted}/${model.stats.passesAttempted}`],
+    ["Shot Accuracy", fmtPct(shotAcc), `${model.stats.shotsOnGoal}/${model.stats.shots}`],
+    ["Chances", `${model.stats.keyPasses}`, "Recorded key passes"],
+    ["Turnovers", `${model.stats.turnovers}`, "Across all saved games"]
+  ];
+  document.getElementById("cumulativeKpis").innerHTML = cards.map(([label, value, sub]) => `<article class="metric"><div class="label">${esc(label)}</div><div class="value">${esc(value)}</div><div class="sub">${esc(sub)}</div></article>`).join("");
+}
+
+function renderCumulativePlayerTable() {
+  const model = cumulativeModel();
+  const body = document.getElementById("cumulativePlayerTable");
+  if (!model.playersArray.length) {
+    body.innerHTML = `<tr><td colspan="15">No saved player data yet.</td></tr>`;
+    return;
+  }
+  body.innerHTML = model.playersArray.map(p => {
+    const s = p.stats;
+    const passAcc = pct(s.passesCompleted, s.passesAttempted);
+    const shotAcc = pct(s.shotsOnGoal, s.shots);
+    return `<tr>
+      <td>${esc(p.number || "—")}</td><td>${esc(p.name || "Unnamed Player")}</td><td>${p.games}</td><td>${p.minutes}</td>
+      <td>${s.goals}</td><td>${s.assists}</td><td>${s.goals + s.assists}</td><td>${s.shots}</td><td>${s.shotsOnGoal}</td><td>${fmtPct(shotAcc)}</td>
+      <td>${s.passesCompleted}/${s.passesAttempted}</td><td>${fmtPct(passAcc)}</td><td>${s.keyPasses}</td><td>${defensiveActions(s)}</td><td>${s.turnovers}</td>
+    </tr>`;
+  }).join("");
+}
+
+function renderCumulativeMatchTable() {
+  const model = cumulativeModel();
+  const body = document.getElementById("cumulativeMatchTable");
+  if (!model.gameRows.length) {
+    body.innerHTML = `<tr><td colspan="8">No saved games yet.</td></tr>`;
+    return;
+  }
+  const rows = [...model.gameRows].sort((a,b) => (b.game.meta.date || "").localeCompare(a.game.meta.date || "") || b.game.updatedAt - a.game.updatedAt);
+  body.innerHTML = rows.map(row => {
+    const passAcc = pct(row.stats.passesCompleted, row.stats.passesAttempted);
+    return `<tr>
+      <td>${esc(fmtDate(row.game.meta.date))}</td>
+      <td>${esc(row.game.meta.teamName)} vs ${esc(row.game.meta.opponentName)}</td>
+      <td>${row.gFor}–${row.gAgainst}</td>
+      <td><span class="result-dot dot-${resultClass(row.game)}"></span>${resultLabel(row.game)}</td>
+      <td>${fmtPct(row.poss.oursPct)}</td>
+      <td>${fmtPct(passAcc)}</td>
+      <td>${row.stats.shots}</td>
+      <td>${row.stats.shotsOnGoal}</td>
+    </tr>`;
+  }).join("");
+}
+
+function chartCanvas(id) {
+  const canvas = document.getElementById(id);
+  if (!canvas) return null;
+  const rect = canvas.getBoundingClientRect();
+  const ratio = window.devicePixelRatio || 1;
+  const cssW = Math.max(320, Math.floor(rect.width || canvas.parentElement?.clientWidth || 720));
+  const requestedH = Number(canvas.getAttribute("height")) || 330;
+  const proportionalH = Math.round(cssW * 0.58);
+  const cssH = Math.max(340, Math.min(560, Math.max(requestedH, proportionalH)));
+  canvas.width = cssW * ratio;
+  canvas.height = cssH * ratio;
+  canvas.style.height = cssH + "px";
+  const ctx = canvas.getContext("2d");
+  ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+  return { canvas, ctx, width: cssW, height: cssH };
+}
+
+function isPrintChartMode() {
+  return document.body.classList.contains("print-prep") ||
+    (window.matchMedia && window.matchMedia("print").matches);
+}
+
+function chartTextColor() {
+  return isPrintChartMode() ? "#111827" : "#e2e8f0";
+}
+
+function chartGridColor() {
+  return isPrintChartMode() ? "rgba(71,85,105,.42)" : "rgba(148,163,184,.26)";
+}
+
+function chartInnerFillColor() {
+  return isPrintChartMode() ? "#ffffff" : "#0f172a";
+}
+
+function chartText(ctx, textValue, x, y, size = 12, align = "left", weight = 700) {
+  ctx.fillStyle = chartTextColor();
+  ctx.font = `${weight} ${size}px Inter, system-ui, sans-serif`;
+  ctx.textAlign = align;
+  ctx.textBaseline = "middle";
+  ctx.fillText(String(textValue), x, y);
+}
+function chartWrappedLabel(ctx, textValue, x, y, maxChars = 18, maxLines = 4) {
+  const raw = String(textValue || "").trim();
+  if (!raw) return;
+  const sourceWords = raw.split(/\s+/).filter(Boolean);
+  const words = [];
+  sourceWords.forEach(word => {
+    if (word.length <= maxChars) {
+      words.push(word);
+    } else {
+      for (let i = 0; i < word.length; i += maxChars) words.push(word.slice(i, i + maxChars));
+    }
+  });
+  const lines = [];
+  let current = "";
+  words.forEach(word => {
+    const candidate = current ? `${current} ${word}` : word;
+    if (candidate.length <= maxChars || !current) current = candidate;
+    else { lines.push(current); current = word; }
+  });
+  if (current) lines.push(current);
+  const clipped = lines.slice(0, maxLines);
+  if (lines.length > maxLines) clipped[maxLines - 1] = clipped[maxLines - 1].slice(0, Math.max(0, maxChars - 1)) + "…";
+  clipped.forEach((line, idx) => chartText(ctx, line, x, y + idx * 14, 10, "center", 760));
+}
+
+function truncate(value, length = 16) { const s = String(value); return s.length > length ? s.slice(0, length - 1) + "…" : s; }
+function clearChart(target) { target.ctx.clearRect(0,0,target.width,target.height); }
+
+function drawDonut(id, segments, centerTop, centerBottom) {
+  const target = chartCanvas(id); if (!target) return;
+  const { ctx, width, height } = target; clearChart(target);
+  const valid = segments.filter(s => toNonNegativeNumber(s.value) > 0);
+  const total = valid.reduce((sum, s) => sum + toNonNegativeNumber(s.value), 0);
+  if (!total) { chartText(ctx, "No data available yet.", width/2, height/2, 15, "center", 850); return; }
+  const cx = width * .33, cy = height/2, radius = Math.min(width * .24, height * .34), inner = radius * .58;
+  const palette = ["#38bdf8", "#22c55e", "#f59e0b", "#ef4444", "#c084fc", "#94a3b8"];
+  let angle = -Math.PI / 2;
+  valid.forEach((seg, idx) => {
+    const slice = (seg.value / total) * Math.PI * 2;
+    ctx.beginPath(); ctx.moveTo(cx, cy); ctx.arc(cx, cy, radius, angle, angle + slice); ctx.closePath(); ctx.fillStyle = seg.color || palette[idx % palette.length]; ctx.fill();
+    angle += slice;
+  });
+  ctx.beginPath(); ctx.arc(cx, cy, inner, 0, Math.PI * 2); ctx.fillStyle = chartInnerFillColor(); ctx.fill();
+  chartText(ctx, centerTop, cx, cy - 10, 16, "center", 900);
+  chartText(ctx, centerBottom, cx, cy + 14, 12, "center", 700);
+  let y = 70;
+  valid.forEach((seg, idx) => {
+    const x = width * .61;
+    ctx.fillStyle = seg.color || palette[idx % palette.length]; ctx.fillRect(x, y - 7, 14, 14);
+    chartText(ctx, seg.label, x + 24, y, 12, "left", 800);
+    chartText(ctx, `${fmtPct((seg.value / total) * 100)} (${seg.value})`, width - 18, y, 12, "right", 800);
+    y += 30;
+  });
+}
+
+function drawBarChart(id, rows, options = {}) {
+  const target = chartCanvas(id); if (!target) return;
+  const { ctx, width, height } = target; clearChart(target);
+  const clean = rows.filter(r => Number.isFinite(r.value)).slice(0, options.limit || 12);
+  if (!clean.length) { chartText(ctx, options.empty || "No data available yet.", width/2, height/2, 15, "center", 850); return; }
+  const pad = { top: 28, right: 20, bottom: 126, left: 54 };
+  const maxVal = Math.max(options.minMax || 1, ...clean.map(r => r.value));
+  ctx.strokeStyle = chartGridColor();
+  ctx.lineWidth = 1;
+  for (let i=0; i<=4; i++) {
+    const y = pad.top + (height - pad.top - pad.bottom) * i / 4;
+    ctx.beginPath(); ctx.moveTo(pad.left, y); ctx.lineTo(width - pad.right, y); ctx.stroke();
+    const tick = maxVal * (4-i) / 4;
+    chartText(ctx, `${options.tickDecimals ? tick.toFixed(options.tickDecimals) : Math.round(tick * 10) / 10}${options.suffix || ""}`, pad.left - 8, y, 11, "right", 650);
+  }
+  const areaW = width - pad.left - pad.right;
+  const areaH = height - pad.top - pad.bottom;
+  const step = areaW / clean.length;
+  const barW = Math.min(46, step * .58);
+  clean.forEach((row, i) => {
+    const x = pad.left + step * i + (step - barW)/2;
+    const barH = maxVal ? (row.value / maxVal) * areaH : 0;
+    const y = pad.top + areaH - barH;
+    ctx.fillStyle = row.color || "#38bdf8";
+    ctx.fillRect(x, y, barW, barH);
+    chartText(ctx, `${Math.round(row.value * 10)/10}${options.suffix || ""}`, x + barW/2, Math.max(16, y - 10), 11, "center", 850);
+    chartWrappedLabel(ctx, row.label, x + barW/2, height - pad.bottom + 18, 18, 4);
+  });
+}
+
+function drawGroupedBars(id, rows, options = {}) {
+  const target = chartCanvas(id); if (!target) return;
+  const { ctx, width, height } = target; clearChart(target);
+  const clean = rows.filter(r => Array.isArray(r.values)).slice(0, options.limit || 12);
+  if (!clean.length) { chartText(ctx, options.empty || "No data available yet.", width/2, height/2, 15, "center", 850); return; }
+  const maxVal = Math.max(1, ...clean.flatMap(r => r.values));
+  const pad = { top: 38, right: 20, bottom: 132, left: 54 };
+  const areaW = width - pad.left - pad.right, areaH = height - pad.top - pad.bottom;
+  ctx.strokeStyle = chartGridColor(); ctx.lineWidth = 1;
+  for (let i=0; i<=4; i++) {
+    const y = pad.top + areaH * i / 4;
+    ctx.beginPath(); ctx.moveTo(pad.left, y); ctx.lineTo(width-pad.right, y); ctx.stroke();
+    chartText(ctx, `${Math.round(maxVal*(4-i)/4*10)/10}`, pad.left-8, y, 11, "right", 650);
+  }
+  const seriesCount = clean[0].values.length;
+  const step = areaW / clean.length;
+  const groupW = Math.min(step * .75, 72);
+  const barW = Math.max(8, groupW / seriesCount - 4);
+  const colors = options.colors || ["#38bdf8", "#f59e0b", "#22c55e", "#c084fc"];
+  clean.forEach((row, idx) => {
+    const xStart = pad.left + step*idx + (step-groupW)/2;
+    row.values.forEach((value, sidx) => {
+      const barH = maxVal ? (value/maxVal)*areaH : 0;
+      const x = xStart + sidx*(barW+4);
+      const y = pad.top + areaH - barH;
+      ctx.fillStyle = colors[sidx % colors.length]; ctx.fillRect(x, y, barW, barH);
+      chartText(ctx, value, x+barW/2, Math.max(16, y-9), 10, "center", 850);
+    });
+    chartWrappedLabel(ctx, row.label, xStart + groupW/2, height - pad.bottom + 18, 15, 3);
+  });
+  let legendX = width - 18;
+  [...(options.seriesLabels || [])].reverse().forEach((label, revIdx) => {
+    const sidx = (options.seriesLabels.length - 1) - revIdx;
+    const labelWidth = ctx.measureText(label).width + 30;
+    legendX -= labelWidth;
+    ctx.fillStyle = colors[sidx % colors.length]; ctx.fillRect(legendX, 15, 12, 12);
+    chartText(ctx, label, legendX+19, 21, 11, "left", 850);
+    legendX -= 10;
+  });
+}
+
+function renderGameCharts() {
+  const game = activeGame();
+  if (!game || !document.getElementById("analysisView").classList.contains("active")) return;
+  const stats = aggregateStats(game);
+  const poss = livePossession(game);
+  drawDonut("gamePossessionChart", [
+    { label: game.meta.teamName, value: Math.round(poss.oursMs / 1000), color: "#38bdf8" },
+    { label: game.meta.opponentName, value: Math.round(poss.theirsMs / 1000), color: "#f59e0b" }
+  ], fmtPct(poss.oursPct), "our possession");
+  drawDonut("gameShotChart", [
+    { label: "On goal", value: stats.shotsOnGoal, color: "#22c55e" },
+    { label: "Off target", value: Math.max(0, stats.shots - stats.shotsOnGoal), color: "#ef4444" }
+  ], fmtPct(pct(stats.shotsOnGoal, stats.shots)), "shot accuracy");
+  drawBarChart("gamePassAccuracyChart", game.players
+    .filter(p => p.stats.passesAttempted > 0)
+    .map(p => ({ label: `#${p.number || "—"} ${p.name || "Player"}`, value: Number((playerPassAccuracy(p) || 0).toFixed(1)) }))
+    .sort((a,b) => b.value - a.value), { suffix: "%", minMax: 100, empty: "No pass attempts recorded yet." });
+  drawGroupedBars("gameContributionChart", game.players
+    .map(p => ({ label: `#${p.number || "—"} ${p.name || "Player"}`, values: [playerContributions(p), p.stats.keyPasses] }))
+    .filter(r => r.values.some(v => v > 0))
+    .sort((a,b) => (b.values[0]+b.values[1]) - (a.values[0]+a.values[1])), { seriesLabels: ["G+A", "Chances"], empty: "No goal contributions or chance creation recorded yet." });
+}
+
+function finishedGames() {
+  return library.games
+    .filter(game => game.clock?.status === "full-time")
+    .sort((a, b) => (b.meta.date || "").localeCompare(a.meta.date || "") || (b.updatedAt - a.updatedAt));
+}
+
+function renderAnalysisGameSelector() {
+  const select = document.getElementById("analysisGameSelect");
+  if (!select) return;
+  const games = finishedGames();
+  const current = activeGame();
+  const previous = select.value;
+  select.innerHTML = games.length
+    ? games.map(game => `<option value="${esc(game.id)}">${esc(fmtDate(game.meta.date))} — ${esc(game.meta.teamName)} vs ${esc(game.meta.opponentName)} (${teamGoals(game)}–${toNonNegativeInt(game.meta.opponentScore)})</option>`).join("")
+    : `<option value="">No full-time games saved yet</option>`;
+  if (games.length) {
+    const preferredId = current?.clock?.status === "full-time"
+      ? current.id
+      : (games.some(game => game.id === previous) ? previous : games[0].id);
+    select.value = preferredId;
+  }
+}
+
+function selectAnalysisGame(gameId) {
+  const game = getGame(gameId);
+  if (!game || game.clock?.status !== "full-time") return;
+  library.activeGameId = gameId;
+  saveLibrary();
+  renderAll();
+  switchView("analysisView");
+}
+
+function renderGameDashboard() {
+  renderAnalysisGameSelector();
+  setEmptyStates();
+  renderSetupInputs();
+  renderPossession();
+  renderRoster();
+  renderPlayerCards();
+  renderEventLog();
+  renderGameKpis();
+  renderGameKpiTable();
+  renderCoachNotes();
+  renderRemarks();
+  renderGameCharts();
+}
+
+function renderCumulativeCharts() {
+  if (!document.getElementById("cumulativeView").classList.contains("active")) return;
+  const model = cumulativeModel();
+  drawDonut("cumulativeResultsChart", [
+    { label: "Wins", value: model.wins, color: "#22c55e" },
+    { label: "Draws", value: model.draws, color: "#f59e0b" },
+    { label: "Losses", value: model.losses, color: "#ef4444" }
+  ], `${model.wins}-${model.draws}-${model.losses}`, "W-D-L");
+  drawBarChart("cumulativeContribChart", model.playersArray
+    .map(p => ({ label: `#${p.number || "—"} ${p.name || "Player"}`, value: p.stats.goals + p.stats.assists }))
+    .filter(r => r.value > 0)
+    .sort((a,b) => b.value - a.value), { empty: "No cumulative goal contributions recorded yet." });
+  drawBarChart("cumulativePassChart", model.playersArray
+    .filter(p => p.stats.passesAttempted >= 10)
+    .map(p => ({ label: `#${p.number || "—"} ${p.name || "Player"}`, value: Number((pct(p.stats.passesCompleted, p.stats.passesAttempted) || 0).toFixed(1)) }))
+    .sort((a,b) => b.value - a.value), { suffix: "%", minMax: 100, empty: "No player has 10+ attempted passes yet." });
+  drawGroupedBars("cumulativeGoalsByGameChart", [...model.gameRows]
+    .sort((a,b) => (a.game.meta.date || "").localeCompare(b.game.meta.date || "") || a.game.createdAt - b.game.createdAt)
+    .map(row => ({ label: row.game.meta.opponentName || "Opponent", values: [row.gFor, row.gAgainst] })), { seriesLabels: ["For", "Against"], empty: "No saved games yet." });
+}
+
+function renderCumulativeDashboard() {
+  renderCumulativeKpis();
+  renderCumulativePlayerTable();
+  renderCumulativeMatchTable();
+  renderCumulativeCharts();
+}
+
+function renderAll() {
+  renderTopSnapshot();
+  renderHome();
+  renderGameDashboard();
+  renderCumulativeDashboard();
+}
+
+function createNewGameFromForm(event) {
+  event.preventDefault();
+  const source = document.getElementById("newRosterSource").value;
+  let players = source === "starter" ? starterPlayers() : playersFromLibrary();
+  if (source && source !== "starter" && source !== "library") {
+    const sourceGame = getGame(source);
+    if (sourceGame) {
+      players = sourceGame.players.map(p => {
+        const copied = makePlayer(p.name, p.number, p.position, "", {
+          libraryId: p.libraryId || "",
+          isStarter: !!p.isStarter,
+          onField: !!p.isStarter
+        });
+        copied.tagNote = p.tagNote || "";
+        return copied;
+      });
+    }
+  }
+  const game = makeGame({
+    teamName: document.getElementById("newTeamName").value,
+    opponentName: document.getElementById("newOpponentName").value,
+    date: document.getElementById("newMatchDate").value,
+    venue: document.getElementById("newVenue").value,
+    matchLength: document.getElementById("newMatchLength").value
+  }, players);
+  library.games.push(game);
+  library.activeGameId = game.id;
+  saveLibrary();
+  renderAll();
+  switchView("trackerView");
+}
+
+function deleteGame(gameId) {
+  const game = getGame(gameId);
+  if (!game) return;
+  if (!confirm(`Delete saved game against ${game.meta.opponentName}? This cannot be undone unless you exported a backup.`)) return;
+  library.games = library.games.filter(g => g.id !== gameId);
+  if (library.activeGameId === gameId) library.activeGameId = library.games[0]?.id || null;
+  saveLibrary();
+  renderAll();
+}
+
+function createNewGameFromRoster(gameId) {
+  const sourceGame = getGame(gameId);
+  if (!sourceGame) return;
+  document.getElementById("newRosterSource").value = gameId;
+  document.getElementById("newTeamName").value = sourceGame.meta.teamName;
+  document.getElementById("newOpponentName").focus();
+  switchView("homeView");
+  window.scrollTo({ top: 180, behavior: "smooth" });
+}
+
+function openGame(gameId, targetView = "trackerView") {
+  if (!getGame(gameId)) return;
+  library.activeGameId = gameId;
+  saveLibrary();
+  renderAll();
+  switchView(targetView);
+}
+
+function updateActiveMeta(field, value) {
+  const game = activeGame();
+  if (!game) return;
+  if (field === "opponentScore") game.meta[field] = toNonNegativeInt(value);
+  else if (field === "matchLength") game.meta[field] = toPositiveInt(value, 90);
+  else game.meta[field] = value;
+  touchGame(game);
+  saveLibrary();
+  renderTopSnapshot();
+  renderHome();
+  renderSetupInputs();
+  renderGameKpis();
+  renderCumulativeDashboard();
+}
+
+function updatePlayerField(playerId, field, value, checked = null) {
+  const game = activeGame(); const player = getPlayer(game, playerId);
+  if (!game || !player) return;
+  if (field === "position") player[field] = POSITIONS.includes(value) ? value : "Other";
+  else if (field === "isStarter") player.isStarter = !!checked;
+  else if (field === "onField") { toggleOnField(playerId, !!checked); return; }
+  else player[field] = value;
+  touchGame(game);
+  saveLibrary();
+  renderHome();
+  renderClockPanel();
+  renderRoster();
+  renderPlayerCards();
+  renderGameKpiTable();
+  renderRemarks();
+  renderCumulativeDashboard();
+}
+function updatePlayerFieldQuiet(playerId, field, value) {
+  const game = activeGame(); const player = getPlayer(game, playerId);
+  if (!game || !player) return;
+  if (field === "position") player[field] = POSITIONS.includes(value) ? value : "Other";
+  else player[field] = value;
+  touchGame(game);
+  saveLibrary();
+}
+
+
+
+function addPlayer() {
+  const game = activeGame(); if (!game) return;
+  game.players.push(makePlayer("", "", "MF", "", { isStarter: false, onField: false }));
+  touchGame(game); saveLibrary(); renderRoster(); renderPlayerCards(); renderRemarks(); renderGameKpiTable(); renderCumulativeDashboard();
+}
+
+function removePlayer(playerId) {
+  const game = activeGame(); if (!game) return;
+  const player = getPlayer(game, playerId);
+  if (!player) return;
+  if (!confirm(`Remove ${player.name || "this player"} from the active game? Their recorded stats in this game will be removed.`)) return;
+  game.players = game.players.filter(p => p.id !== playerId);
+  game.events = game.events.filter(e => e.playerId !== playerId);
+  touchGame(game); saveLibrary(); renderAll();
+}
+
+function addLibraryPlayer() {
+  library.playerLibrary.push(makeLibraryPlayer("", "", "MF", false));
+  saveLibrary(); renderPlayerLibrary();
+}
+
+function updateLibraryPlayer(libraryId, field, value, checked = null) {
+  const player = library.playerLibrary.find(p => p.id === libraryId);
+  if (!player) return;
+  if (field === "defaultStarter") player.defaultStarter = !!checked;
+  else if (field === "defaultPosition") player.defaultPosition = POSITIONS.includes(value) ? value : "Other";
+  else player[field] = value;
+  saveLibrary(); renderPlayerLibrary();
+}
+function updateLibraryPlayerQuiet(libraryId, field, value) {
+  const player = library.playerLibrary.find(p => p.id === libraryId);
+  if (!player) return;
+  if (field === "defaultPosition") player.defaultPosition = POSITIONS.includes(value) ? value : "Other";
+  else player[field] = value;
+  saveLibrary();
+}
+
+
+
+function removeLibraryPlayer(libraryId) {
+  const player = library.playerLibrary.find(p => p.id === libraryId);
+  if (!player) return;
+  if (!confirm(`Remove ${player.name || "this player"} from the reusable player library? Existing saved games will not be changed.`)) return;
+  library.playerLibrary = library.playerLibrary.filter(p => p.id !== libraryId);
+  saveLibrary(); renderPlayerLibrary();
+}
+
+function downloadText(filename, textValue, mime = "application/json") {
+  const blob = new Blob([textValue], { type: mime });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function exportLibraryJson() {
+  const copy = clone(library);
+  copy.games.forEach(g => flushPossession(g, Date.now()));
+  downloadText(`soccer_game_library_${new Date().toISOString().slice(0,10)}.json`, JSON.stringify(copy, null, 2));
+}
+function xmlEscape(value) {
+  return String(value ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&apos;");
+}
+
+function safeXlsxSheetName(name, index = 1) {
+  const cleaned = String(name || `Sheet ${index}`)
+    .replace(/[\\\/\?\*\[\]\:]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 31);
+  return cleaned || `Sheet ${index}`;
+}
+
+function xlsxColumnName(colIndex) {
+  let n = colIndex + 1;
+  let label = "";
+  while (n > 0) {
+    const rem = (n - 1) % 26;
+    label = String.fromCharCode(65 + rem) + label;
+    n = Math.floor((n - 1) / 26);
+  }
+  return label;
+}
+
+function xlsxCellXml(value, rowIndex, colIndex) {
+  const ref = `${xlsxColumnName(colIndex)}${rowIndex + 1}`;
+  if (value === null || typeof value === "undefined" || value === "") {
+    return `<c r="${ref}" t="inlineStr"><is><t></t></is></c>`;
+  }
+  if (typeof value === "number" && Number.isFinite(value)) {
+    return `<c r="${ref}"><v>${value}</v></c>`;
+  }
+  if (typeof value === "boolean") {
+    return `<c r="${ref}" t="b"><v>${value ? 1 : 0}</v></c>`;
+  }
+  const textValue = String(value);
+  const preserve = /^\s|\s$|\n/.test(textValue) ? ' xml:space="preserve"' : "";
+  return `<c r="${ref}" t="inlineStr"><is><t${preserve}>${xmlEscape(textValue)}</t></is></c>`;
+}
+
+function xlsxWorksheetXml(rows) {
+  const safeRows = Array.isArray(rows) ? rows : [];
+  const maxCols = safeRows.reduce((max, row) => Math.max(max, Array.isArray(row) ? row.length : 0), 0);
+  const maxRows = Math.max(1, safeRows.length);
+  const dimension = maxCols ? `A1:${xlsxColumnName(maxCols - 1)}${maxRows}` : "A1:A1";
+  const rowXml = safeRows.map((row, rowIndex) => {
+    const cells = (Array.isArray(row) ? row : []).map((value, colIndex) => xlsxCellXml(value, rowIndex, colIndex)).join("");
+    return `<row r="${rowIndex + 1}">${cells}</row>`;
+  }).join("");
+  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+  <dimension ref="${dimension}"/>
+  <sheetViews><sheetView workbookViewId="0"/></sheetViews>
+  <sheetFormatPr defaultRowHeight="15"/>
+  <sheetData>${rowXml}</sheetData>
+</worksheet>`;
+}
+
+function xlsxWorkbookXml(sheets) {
+  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"
+ xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
+  <sheets>
+    ${sheets.map((sheet, index) => `<sheet name="${xmlEscape(safeXlsxSheetName(sheet.name, index + 1))}" sheetId="${index + 1}" r:id="rId${index + 1}"/>`).join("")}
+  </sheets>
+</workbook>`;
+}
+
+function xlsxWorkbookRelsXml(sheets) {
+  const sheetRels = sheets.map((sheet, index) => `<Relationship Id="rId${index + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${index + 1}.xml"/>`).join("");
+  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  ${sheetRels}
+  <Relationship Id="rId${sheets.length + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>
+</Relationships>`;
+}
+
+function xlsxRootRelsXml() {
+  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>
+</Relationships>`;
+}
+
+function xlsxContentTypesXml(sheets) {
+  const sheetOverrides = sheets.map((sheet, index) => `<Override PartName="/xl/worksheets/sheet${index + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join("");
+  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+  <Default Extension="xml" ContentType="application/xml"/>
+  <Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>
+  <Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>
+  ${sheetOverrides}
+</Types>`;
+}
+
+function xlsxStylesXml() {
+  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+  <fonts count="1"><font><sz val="11"/><name val="Calibri"/></font></fonts>
+  <fills count="1"><fill><patternFill patternType="none"/></fill></fills>
+  <borders count="1"><border/></borders>
+  <cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>
+  <cellXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/></cellXfs>
+  <cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>
+</styleSheet>`;
+}
+
+function crc32(bytes) {
+  let crc = 0 ^ (-1);
+  for (let i = 0; i < bytes.length; i++) {
+    crc = (crc >>> 8) ^ CRC_TABLE[(crc ^ bytes[i]) & 0xFF];
+  }
+  return (crc ^ (-1)) >>> 0;
+}
+
+const CRC_TABLE = (() => {
+  const table = new Uint32Array(256);
+  for (let n = 0; n < 256; n++) {
+    let c = n;
+    for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+    table[n] = c >>> 0;
+  }
+  return table;
+})();
+
+function u16(value) {
+  return [value & 0xff, (value >>> 8) & 0xff];
+}
+
+function u32(value) {
+  return [value & 0xff, (value >>> 8) & 0xff, (value >>> 16) & 0xff, (value >>> 24) & 0xff];
+}
+
+function concatByteArrays(chunks) {
+  const total = chunks.reduce((sum, chunk) => sum + chunk.length, 0);
+  const out = new Uint8Array(total);
+  let offset = 0;
+  chunks.forEach(chunk => { out.set(chunk, offset); offset += chunk.length; });
+  return out;
+}
+
+function textBytes(value) {
+  return new TextEncoder().encode(String(value));
+}
+
+function buildStoredZip(entries) {
+  const localChunks = [];
+  const centralChunks = [];
+  let offset = 0;
+
+  entries.forEach(entry => {
+    const nameBytes = textBytes(entry.name);
+    const dataBytes = entry.bytes instanceof Uint8Array ? entry.bytes : textBytes(entry.bytes);
+    const crc = crc32(dataBytes);
+    const size = dataBytes.length;
+
+    const localHeader = new Uint8Array([
+      ...u32(0x04034b50), ...u16(20), ...u16(0), ...u16(0),
+      ...u16(0), ...u16(0), ...u32(crc), ...u32(size), ...u32(size),
+      ...u16(nameBytes.length), ...u16(0)
+    ]);
+    localChunks.push(localHeader, nameBytes, dataBytes);
+
+    const centralHeader = new Uint8Array([
+      ...u32(0x02014b50), ...u16(20), ...u16(20), ...u16(0), ...u16(0),
+      ...u16(0), ...u16(0), ...u32(crc), ...u32(size), ...u32(size),
+      ...u16(nameBytes.length), ...u16(0), ...u16(0), ...u16(0), ...u16(0),
+      ...u32(0), ...u32(offset)
+    ]);
+    centralChunks.push(centralHeader, nameBytes);
+    offset += localHeader.length + nameBytes.length + dataBytes.length;
+  });
+
+  const centralDir = concatByteArrays(centralChunks);
+  const localDir = concatByteArrays(localChunks);
+  const endRecord = new Uint8Array([
+    ...u32(0x06054b50), ...u16(0), ...u16(0),
+    ...u16(entries.length), ...u16(entries.length),
+    ...u32(centralDir.length), ...u32(localDir.length),
+    ...u16(0)
+  ]);
+  return concatByteArrays([localDir, centralDir, endRecord]);
+}
+
+function xlsxBlob(sheets) {
+  const safeSheets = (Array.isArray(sheets) ? sheets : []).map((sheet, index) => ({
+    name: safeXlsxSheetName(sheet?.name, index + 1),
+    rows: Array.isArray(sheet?.rows) ? sheet.rows : []
+  }));
+  const workbookSheets = safeSheets.length ? safeSheets : [{ name: "Sheet 1", rows: [["No data"]] }];
+  const entries = [
+    { name: "[Content_Types].xml", bytes: textBytes(xlsxContentTypesXml(workbookSheets)) },
+    { name: "_rels/.rels", bytes: textBytes(xlsxRootRelsXml()) },
+    { name: "xl/workbook.xml", bytes: textBytes(xlsxWorkbookXml(workbookSheets)) },
+    { name: "xl/_rels/workbook.xml.rels", bytes: textBytes(xlsxWorkbookRelsXml(workbookSheets)) },
+    { name: "xl/styles.xml", bytes: textBytes(xlsxStylesXml()) },
+    ...workbookSheets.map((sheet, index) => ({ name: `xl/worksheets/sheet${index + 1}.xml`, bytes: textBytes(xlsxWorksheetXml(sheet.rows)) }))
+  ];
+  const zipBytes = buildStoredZip(entries);
+  return new Blob([zipBytes], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+}
+
+function downloadBlob(filename, blob) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1800);
+}
+
+function exportAllGamesExcel() {
+  const games = [...library.games].sort((a, b) => (a.meta.date || "").localeCompare(b.meta.date || "") || (a.createdAt - b.createdAt));
+  if (!games.length) return;
+  const now = Date.now();
+  games.forEach(game => {
+    if (game.clock?.running) { flushMatchClock(game, now); flushAllPlayerTiming(game, now); }
+    flushPossession(game, now);
+    syncLegacyMinutes(game, now);
+  });
+  saveLibrary();
+
+  const gameRows = [
+    ["Date","Team","Opponent","Venue","Status","Goals For","Goals Against","Possession %","Pass Accuracy %","Shots","Shots on Goal","Shot Accuracy %","Goals","Assists","Chances","Turnovers","Team Coach Notes","Training Priorities"],
+    ...games.map(game => {
+      const stats = aggregateStats(game);
+      const poss = livePossession(game);
+      return [
+        game.meta.date || "", game.meta.teamName || "", game.meta.opponentName || "", game.meta.venue || "",
+        game.clock?.status || "", teamGoals(game), toNonNegativeInt(game.meta.opponentScore),
+        Number((poss.oursPct || 0).toFixed(1)),
+        Number((pct(stats.passesCompleted, stats.passesAttempted) || 0).toFixed(1)),
+        stats.shots, stats.shotsOnGoal, Number((pct(stats.shotsOnGoal, stats.shots) || 0).toFixed(1)),
+        stats.goals, stats.assists, stats.keyPasses, stats.turnovers,
+        game.meta.teamCoachNotes || "", game.meta.trainingPriorities || ""
+      ];
+    })
+  ];
+
+  const playerMatchRows = [[
+    "Date","Opponent","Game Status","Number","Player","Position","Starter","On Field at Finish","Minutes",
+    "Passes Completed","Passes Attempted","Pass Accuracy %","Goals","Assists","Goal Contributions",
+    "Shots","Shots on Goal","Shot Accuracy %","Chances","Tackles Won","Interceptions","Defensive Actions","Turnovers","Saves","Coach Note","Tag Note"
+  ]];
+  games.forEach(game => {
+    game.players.forEach(p => {
+      playerMatchRows.push([
+        game.meta.date || "", game.meta.opponentName || "", game.clock?.status || "",
+        p.number || "", p.name || "", p.position || "", p.isStarter ? "Yes" : "No", p.onField ? "Yes" : "No",
+        Number(playerMinutesLabel(game, p)),
+        p.stats.passesCompleted, p.stats.passesAttempted, Number((playerPassAccuracy(p) || 0).toFixed(1)),
+        p.stats.goals, p.stats.assists, playerContributions(p),
+        p.stats.shots, p.stats.shotsOnGoal, Number((playerShotAccuracy(p) || 0).toFixed(1)),
+        p.stats.keyPasses, p.stats.tacklesWon, p.stats.interceptions, defensiveActions(p.stats),
+        p.stats.turnovers, p.stats.saves, p.coachNote || "", p.tagNote || ""
+      ]);
+    });
+  });
+
+  const eventRows = [["Date","Opponent","Recorded Time","Player Number","Player","Action","Event ID"]];
+  games.forEach(game => {
+    game.events.forEach(event => {
+      let time = "";
+      try { time = new Date(event.ts).toISOString(); } catch { time = ""; }
+      eventRows.push([
+        game.meta.date || "", game.meta.opponentName || "", time,
+        event.playerNumber || "", event.playerName || "", actionLabels[event.action] || event.action, event.id || ""
+      ]);
+    });
+  });
+
+  const workbook = xlsxBlob([
+    { name: "Games Summary", rows: gameRows },
+    { name: "Player Match Stats", rows: playerMatchRows },
+    { name: "Event Log", rows: eventRows }
+  ]);
+  downloadBlob(`soccer_all_games_${new Date().toISOString().slice(0,10)}.xlsx`, workbook);
+}
+
+function exportActiveExcel() {
+  const game = activeGame(); if (!game) return;
+  if (game.clock?.running) { flushMatchClock(game, Date.now()); flushAllPlayerTiming(game, Date.now()); }
+  flushPossession(game, Date.now());
+  syncLegacyMinutes(game, Date.now());
+  saveLibrary();
+  const stats = aggregateStats(game);
+  const poss = livePossession(game);
+  const summaryRows = [
+    ["Field", "Value"],
+    ["Team", game.meta.teamName],
+    ["Opponent", game.meta.opponentName],
+    ["Date", game.meta.date],
+    ["Venue", game.meta.venue],
+    ["Match Status", game.clock?.status || ""],
+    ["Final Score", `${teamGoals(game)}-${toNonNegativeInt(game.meta.opponentScore)}`],
+    ["Our Possession %", Number(poss.oursPct.toFixed(1))],
+    ["Pass Accuracy %", Number((pct(stats.passesCompleted, stats.passesAttempted) || 0).toFixed(1))],
+    ["Shots", stats.shots],
+    ["Shots on Goal", stats.shotsOnGoal],
+    ["Shot Accuracy %", Number((pct(stats.shotsOnGoal, stats.shots) || 0).toFixed(1))],
+    ["Goals", stats.goals],
+    ["Assists", stats.assists],
+    ["Chances Created", stats.keyPasses],
+    ["Turnovers", stats.turnovers],
+    ["Team Coach Notes", game.meta.teamCoachNotes || ""],
+    ["Training Priorities", game.meta.trainingPriorities || ""]
+  ];
+  const playerRows = [
+    ["Number","Player","Position","Starter","On Field at Finish","Minutes","Passes Completed","Passes Attempted","Pass Accuracy %","Goals","Assists","Goal Contributions","Shots","Shots on Goal","Shot Accuracy %","Chances","Tackles Won","Interceptions","Defensive Actions","Turnovers","Saves","Coach Note","Tag Note"],
+    ...game.players.map(p => [
+      p.number, p.name, p.position, p.isStarter ? "Yes" : "No", p.onField ? "Yes" : "No",
+      Number(playerMinutesLabel(game, p)),
+      p.stats.passesCompleted, p.stats.passesAttempted, Number((playerPassAccuracy(p) || 0).toFixed(1)),
+      p.stats.goals, p.stats.assists, playerContributions(p), p.stats.shots, p.stats.shotsOnGoal,
+      Number((playerShotAccuracy(p) || 0).toFixed(1)), p.stats.keyPasses, p.stats.tacklesWon,
+      p.stats.interceptions, defensiveActions(p.stats), p.stats.turnovers, p.stats.saves,
+      p.coachNote || "", p.tagNote || ""
+    ])
+  ];
+  const eventRows = [
+    ["Recorded Time","Player Number","Player","Action","Event ID"],
+    ...game.events.map(event => {
+      let time = "";
+      try { time = new Date(event.ts).toISOString(); } catch { time = ""; }
+      return [time, event.playerNumber || "", event.playerName || "", actionLabels[event.action] || event.action, event.id || ""];
+    })
+  ];
+  const workbook = xlsxBlob([
+    { name: "Match Summary", rows: summaryRows },
+    { name: "Player Stats", rows: playerRows },
+    { name: "Event Log", rows: eventRows }
+  ]);
+  const safeOpp = text(game.meta.opponentName, "opponent").replace(/[^a-z0-9]+/gi, "_").toLowerCase();
+  downloadBlob(`soccer_game_${safeOpp}_${game.meta.date || "undated"}.xlsx`, workbook);
+}
+
+function exportCumulativeExcel() {
+  const model = cumulativeModel();
+  const teamRows = [
+    ["Metric", "Value"],
+    ["Games", model.gamesPlayed],
+    ["Wins", model.wins],
+    ["Draws", model.draws],
+    ["Losses", model.losses],
+    ["Goals For", model.goalsFor],
+    ["Goals Against", model.goalsAgainst],
+    ["Average Possession %", Number((pct(model.possessionOursMs, model.possessionOursMs + model.possessionTheirsMs) || 0).toFixed(1))],
+    ["Pass Accuracy %", Number((pct(model.stats.passesCompleted, model.stats.passesAttempted) || 0).toFixed(1))],
+    ["Shot Accuracy %", Number((pct(model.stats.shotsOnGoal, model.stats.shots) || 0).toFixed(1))],
+    ["Total Chances", model.stats.keyPasses],
+    ["Total Turnovers", model.stats.turnovers]
+  ];
+  const playerRows = [
+    ["Number","Player","Positions","Games","Minutes","Goals","Assists","Goal Contributions","Shots","Shots on Goal","Shot Accuracy %","Passes Completed","Passes Attempted","Pass Accuracy %","Chances","Tackles Won","Interceptions","Defensive Actions","Turnovers","Saves"],
+    ...model.playersArray.map(p => {
+      const s = p.stats;
+      return [p.number, p.name, p.positions, p.games, p.minutes, s.goals, s.assists, s.goals + s.assists, s.shots, s.shotsOnGoal, Number((pct(s.shotsOnGoal,s.shots) || 0).toFixed(1)), s.passesCompleted, s.passesAttempted, Number((pct(s.passesCompleted,s.passesAttempted) || 0).toFixed(1)), s.keyPasses, s.tacklesWon, s.interceptions, defensiveActions(s), s.turnovers, s.saves];
+    })
+  ];
+  const matchRows = [
+    ["Date","Team","Opponent","Status","Goals For","Goals Against","Possession %","Pass Accuracy %","Shots","Shots on Goal","Chances","Turnovers"],
+    ...model.gameRows.map(({ game }) => {
+      const stats = aggregateStats(game);
+      const poss = livePossession(game);
+      return [
+        game.meta.date, game.meta.teamName, game.meta.opponentName, game.clock?.status || "",
+        teamGoals(game), toNonNegativeInt(game.meta.opponentScore), Number((poss.oursPct || 0).toFixed(1)),
+        Number((pct(stats.passesCompleted, stats.passesAttempted) || 0).toFixed(1)),
+        stats.shots, stats.shotsOnGoal, stats.keyPasses, stats.turnovers
+      ];
+    })
+  ];
+  const workbook = xlsxBlob([
+    { name: "Cumulative Summary", rows: teamRows },
+    { name: "Cumulative Players", rows: playerRows },
+    { name: "Games", rows: matchRows }
+  ]);
+  downloadBlob(`soccer_cumulative_report_${new Date().toISOString().slice(0,10)}.xlsx`, workbook);
+}
+
+function exportActiveGameJson() {
+  const game = activeGame(); if (!game) return;
+  flushPossession(game, Date.now());
+  saveLibrary();
+  const safeOpp = text(game.meta.opponentName, "opponent").replace(/[^a-z0-9]+/gi, "_").toLowerCase();
+  downloadText(`soccer_game_${safeOpp}_${game.meta.date || "undated"}.json`, JSON.stringify(game, null, 2));
+}
+function importLibraryFile(file) {
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const parsed = JSON.parse(reader.result);
+      const incoming = parsed?.games ? hydrateLibrary(parsed) : { version: 2, activeGameId: null, games: [hydrateGame(parsed)] };
+      const shouldMerge = library.games.length ? confirm("OK = merge imported games into the existing library. Cancel = replace the existing saved library.") : true;
+      if (shouldMerge) {
+        const existingIds = new Set(library.games.map(g => g.id));
+        incoming.games.forEach(g => {
+          if (existingIds.has(g.id)) g.id = "g_" + cryptoRandom();
+          library.games.push(g);
+        });
+        library.activeGameId = incoming.games[0]?.id || library.activeGameId;
+      } else {
+        library = incoming;
+      }
+      saveLibrary(); renderAll();
+    } catch (err) {
+      alert("Import failed. The selected file is not a valid Soccer Coach Match Hub JSON export.");
+      console.error(err);
+    }
+  };
+  reader.readAsText(file);
+}
+
+function exportActiveCsv() {
+  const game = activeGame(); if (!game) return;
+  const headers = ["Number","Player","Position","Minutes","Passes Completed","Passes Attempted","Pass Accuracy %","Goals","Assists","Shots","Shots on Goal","Shot Accuracy %","Chances","Tackles Won","Interceptions","Defensive Actions","Turnovers","Saves","Coach Note"];
+  const rows = game.players.map(p => [
+    p.number, p.name, p.position, playerMinutesLabel(game, p),
+    p.stats.passesCompleted, p.stats.passesAttempted, playerPassAccuracy(p)?.toFixed(1) || "",
+    p.stats.goals, p.stats.assists, p.stats.shots, p.stats.shotsOnGoal, playerShotAccuracy(p)?.toFixed(1) || "",
+    p.stats.keyPasses, p.stats.tacklesWon, p.stats.interceptions, defensiveActions(p.stats), p.stats.turnovers, p.stats.saves, p.coachNote
+  ]);
+  const csv = [headers, ...rows].map(row => row.map(csvEscape).join(",")).join("\n");
+  downloadText(`soccer_active_game_player_stats_${game.meta.date || "undated"}.csv`, csv, "text/csv");
+}
+
+function exportCumulativeCsv() {
+  const model = cumulativeModel();
+  const headers = ["Number","Player","Positions","Games","Minutes","Goals","Assists","Goal Contributions","Shots","Shots on Goal","Shot Accuracy %","Passes Completed","Passes Attempted","Pass Accuracy %","Chances","Tackles Won","Interceptions","Defensive Actions","Turnovers","Saves"];
+  const rows = model.playersArray.map(p => {
+    const s = p.stats;
+    return [p.number, p.name, p.positions, p.games, p.minutes, s.goals, s.assists, s.goals + s.assists, s.shots, s.shotsOnGoal, pct(s.shotsOnGoal,s.shots)?.toFixed(1) || "", s.passesCompleted, s.passesAttempted, pct(s.passesCompleted,s.passesAttempted)?.toFixed(1) || "", s.keyPasses, s.tacklesWon, s.interceptions, defensiveActions(s), s.turnovers, s.saves];
+  });
+  const csv = [headers, ...rows].map(row => row.map(csvEscape).join(",")).join("\n");
+  downloadText(`soccer_cumulative_player_stats_${new Date().toISOString().slice(0,10)}.csv`, csv, "text/csv");
+}
+
+function clearLibrary() {
+  if (!library.games.length) return;
+  if (!confirm("Delete all saved games in this browser? Export a Full Library JSON backup first if you need to keep them.")) return;
+  library = defaultLibrary();
+  saveLibrary();
+  renderAll();
+  switchView("homeView");
+}
+
+function redrawChartsForActivePrintView() {
+  if (document.getElementById("analysisView").classList.contains("active")) renderGameCharts();
+  if (document.getElementById("cumulativeView").classList.contains("active")) renderCumulativeCharts();
+}
+
+function preparePrint() {
+  document.body.classList.add("print-prep");
+  redrawChartsForActivePrintView();
+  window.setTimeout(() => {
+    redrawChartsForActivePrintView();
+    window.print();
+  }, 180);
+}
+
+window.addEventListener("beforeprint", () => {
+  document.body.classList.add("print-prep");
+  redrawChartsForActivePrintView();
+});
+
+window.addEventListener("afterprint", () => {
+  document.body.classList.remove("print-prep");
+  window.setTimeout(redrawChartsForActivePrintView, 120);
+});
+
+function bindEvents() {
+  document.querySelectorAll(".tab").forEach(btn => btn.addEventListener("click", () => switchView(btn.dataset.view)));
+  document.addEventListener("click", event => {
+    const switchBtn = event.target.closest("[data-switch]");
+    if (switchBtn) switchView(switchBtn.dataset.switch);
+
+    const actionBtn = event.target.closest("[data-stat-action]");
+    if (actionBtn) recordAction(actionBtn.dataset.player, actionBtn.dataset.statAction, actionBtn);
+
+    const deleteEventBtn = event.target.closest("[data-delete-event]");
+    if (deleteEventBtn) deleteEvent(deleteEventBtn.dataset.deleteEvent);
+
+    const removeBtn = event.target.closest("[data-remove-player]");
+    if (removeBtn) removePlayer(removeBtn.dataset.removePlayer);
+
+    const homeAction = event.target.closest("[data-home-action]");
+    if (homeAction) {
+      const gameId = homeAction.dataset.game;
+      const action = homeAction.dataset.homeAction;
+      if (action === "open") openGame(gameId, "trackerView");
+      if (action === "analysis") openGame(gameId, "analysisView");
+      if (action === "newfrom") createNewGameFromRoster(gameId);
+      if (action === "delete") deleteGame(gameId);
+    }
+  });
+
+  document.getElementById("newGameForm").addEventListener("submit", createNewGameFromForm);
+  ["teamName","opponentName","matchDate","venue","period","opponentScore","matchLength"].forEach(id => {
+    const map = { teamName:"teamName", opponentName:"opponentName", matchDate:"date", venue:"venue", period:"period", opponentScore:"opponentScore", matchLength:"matchLength" };
+    document.getElementById(id).addEventListener("input", e => updateActiveMeta(map[id], e.target.value));
+    if (["period"].includes(id)) document.getElementById(id).addEventListener("change", e => updateActiveMeta(map[id], e.target.value));
+  });
+  document.getElementById("teamCoachNotes").addEventListener("input", e => updateActiveMeta("teamCoachNotes", e.target.value));
+  document.getElementById("trainingPriorities").addEventListener("input", e => updateActiveMeta("trainingPriorities", e.target.value));
+
+  document.getElementById("rosterBody").addEventListener("input", e => {
+    const target = e.target.closest("[data-player-field]");
+    if (target && target.type !== "checkbox") updatePlayerFieldQuiet(target.dataset.player, target.dataset.playerField, target.value);
+  });
+  document.getElementById("rosterBody").addEventListener("change", e => {
+    const target = e.target.closest("[data-player-field]");
+    if (target) updatePlayerField(target.dataset.player, target.dataset.playerField, target.value, target.checked);
+  });
+
+  document.getElementById("playerCards").addEventListener("click", e => {
+    const fieldBtn = e.target.closest("[data-toggle-field]");
+    if (fieldBtn) toggleOnField(fieldBtn.dataset.toggleField);
+  });
+
+  document.getElementById("remarksGrid").addEventListener("input", e => {
+    const target = e.target.closest("[data-coach-player-note]");
+    if (!target) return;
+    const game = activeGame(); const p = getPlayer(game, target.dataset.coachPlayerNote);
+    if (!p) return;
+    p.coachNote = target.value; touchGame(game); saveLibrary();
+  });
+
+  document.getElementById("addLibraryPlayerBtn").addEventListener("click", addLibraryPlayer);
+  document.getElementById("playerLibraryGrid").addEventListener("input", e => {
+    const target = e.target.closest("[data-library-field]");
+    if (target && target.type !== "checkbox") updateLibraryPlayerQuiet(target.dataset.libraryId, target.dataset.libraryField, target.value);
+  });
+  document.getElementById("playerLibraryGrid").addEventListener("change", e => {
+    const target = e.target.closest("[data-library-field]");
+    if (target) updateLibraryPlayer(target.dataset.libraryId, target.dataset.libraryField, target.value, target.checked);
+  });
+  document.getElementById("playerLibraryGrid").addEventListener("click", e => {
+    const btn = e.target.closest("[data-remove-library-player]");
+    if (btn) removeLibraryPlayer(btn.dataset.removeLibraryPlayer);
+  });
+
+  document.getElementById("startMatchClockBtn").addEventListener("click", startMatchClock);
+  document.getElementById("pauseMatchClockBtn").addEventListener("click", pauseMatchClock);
+  document.getElementById("fullTimeBtn").addEventListener("click", finishMatch);
+
+  document.getElementById("addPlayerBtn").addEventListener("click", addPlayer);
+  document.getElementById("undoLastEventBtn").addEventListener("click", undoLastEvent);
+  document.getElementById("possessionOursBtn").addEventListener("click", () => setPossession("ours"));
+  document.getElementById("possessionTheirsBtn").addEventListener("click", () => setPossession("theirs"));
+  document.getElementById("possessionPauseBtn").addEventListener("click", () => setPossession("none"));
+  document.getElementById("possessionResetBtn").addEventListener("click", resetPossession);
+
+  document.getElementById("analysisGameSelect").addEventListener("change", e => selectAnalysisGame(e.target.value));
+
+  document.getElementById("exportLibraryBtn").addEventListener("click", exportLibraryJson);
+  document.getElementById("downloadAllGamesExcelBtn").addEventListener("click", exportAllGamesExcel);
+  document.getElementById("importLibraryInput").addEventListener("change", e => { importLibraryFile(e.target.files?.[0]); e.target.value = ""; });
+  document.getElementById("exportActiveGameBtn").addEventListener("click", exportActiveGameJson);
+  document.getElementById("downloadActiveCsvBtn").addEventListener("click", exportActiveCsv);
+  document.getElementById("downloadActiveExcelBtn").addEventListener("click", exportActiveExcel);
+  document.getElementById("downloadCumulativeCsvBtn").addEventListener("click", exportCumulativeCsv);
+  document.getElementById("downloadCumulativeExcelBtn").addEventListener("click", exportCumulativeExcel);
+  document.getElementById("clearLibraryBtn").addEventListener("click", clearLibrary);
+  document.getElementById("deleteActiveGameBtn").addEventListener("click", () => { const game = activeGame(); if (game) deleteGame(game.id); });
+
+  window.addEventListener("resize", () => {
+    if (document.getElementById("analysisView").classList.contains("active")) renderGameCharts();
+    if (document.getElementById("cumulativeView").classList.contains("active")) renderCumulativeCharts();
+  });
+}
+
+bindEvents();
+renderAll();
+setInterval(() => {
+  const game = activeGame();
+  if (!game) return;
+  renderTopSnapshot();
+  if (document.getElementById("trackerView").classList.contains("active")) {
+    renderClockPanel();
+    renderPossession();
+    updateLiveMinuteDisplays();
+  }
+  if (document.getElementById("analysisView").classList.contains("active")) renderGameCharts();
+}, 1000);
+</script>
+</body>
+</html>
